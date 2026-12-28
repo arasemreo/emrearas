@@ -794,7 +794,7 @@ export function createSeedData(existingAuth = null) {
         stats: []
       },
       contact: {
-        email: '',
+        email: 'arase992@gmail.com',
         phone: '',
         location: 'Palandöken, Erzurum',
         cardTitle: 'Doğrudan İletişim',
@@ -819,7 +819,9 @@ export function createSeedData(existingAuth = null) {
         ]
       },
       socialLinks: [
-        { id: 'soc_github', platform: 'github', label: 'GitHub', url: 'https://github.com/arasemreo' }
+        { id: 'soc_github', platform: 'github', label: 'GitHub', url: 'https://github.com/arasemreo' },
+        { id: 'soc_instagram', platform: 'instagram', label: 'Instagram', url: 'https://instagram.com/arasemreo' },
+        { id: 'soc_x', platform: 'x', label: 'X', url: 'https://x.com/arasemreo' }
       ],
       theme: {
         mode: 'dark',
