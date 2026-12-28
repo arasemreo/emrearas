@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">
+  <defs>
+    <linearGradient id="ea-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#090c14"/>
+      <stop offset="55%" stop-color="#171738"/>
+      <stop offset="100%" stop-color="#272463"/>
+    </linearGradient>
+    <linearGradient id="ea-accent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#6366f1"/>
+      <stop offset="100%" stop-color="#8b5cf6"/>
+    </linearGradient>
+    <linearGradient id="ea-bar" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#4f46e5" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#818cf8" stop-opacity="0.95"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="800" height="500" fill="url(#ea-bg)"/>
+  <circle cx="140" cy="80" r="145" fill="#6366f1" fill-opacity="0.18"/>
+  <circle cx="690" cy="425" r="165" fill="#8b5cf6" fill-opacity="0.16"/>
+
+  <!-- Browser Window -->
+  <rect x="52" y="46" width="696" height="408" rx="22" fill="#0b1020" fill-opacity="0.92" stroke="#ffffff" stroke-opacity="0.12"/>
+  <rect x="52" y="46" width="696" height="52" rx="22" fill="#ffffff" fill-opacity="0.03"/>
+  <rect x="52" y="82" width="696" height="16" fill="#0b1020" fill-opacity="0.92"/>
+  <line x1="52" y1="98" x2="748" y2="98" stroke="#ffffff" stroke-opacity="0.07"/>
+
+  <!-- Dots & URL bar -->
+  <circle cx="84" cy="72" r="5.5" fill="#f87171"/>
+  <circle cx="104" cy="72" r="5.5" fill="#fbbf24"/>
+  <circle cx="124" cy="72" r="5.5" fill="#34d399"/>
+  <rect x="158" y="60" width="290" height="24" rx="12" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.08"/>
+  <text x="303" y="76" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="11">emrearas-6y9q.onrender.com/portal</text>
+
+  <!-- TR / EN Pill -->
+  <rect x="652" y="59" width="70" height="26" rx="13" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.1"/>
+  <rect x="655" y="62" width="32" height="20" rx="10" fill="url(#ea-accent)"/>
+  <text x="671" y="75.5" text-anchor="middle" fill="#ffffff" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="10" font-weight="700">TR</text>
+  <text x="703" y="75.5" text-anchor="middle" fill="#94a3b8" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="10" font-weight="700">EN</text>
+
+  <!-- CMS Sidebar -->
+  <rect x="74" y="118" width="154" height="314" rx="14" fill="#ffffff" fill-opacity="0.035" stroke="#ffffff" stroke-opacity="0.07"/>
+  <!-- EA Monogram -->
+  <rect x="92" y="136" width="34" height="34" rx="10" fill="url(#ea-accent)"/>
+  <text x="109" y="158" text-anchor="middle" fill="#ffffff" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13.5" font-weight="800" letter-spacing="0.5">EA</text>
+  <rect x="136" y="144" width="74" height="9" rx="4.5" fill="#e2e8f0" fill-opacity="0.8"/>
+  <rect x="136" y="158" width="50" height="7" rx="3.5" fill="#94a3b8" fill-opacity="0.45"/>
+
+  <!-- Sidebar Nav Items -->
+  <rect x="88" y="190" width="126" height="28" rx="8" fill="#6366f1" fill-opacity="0.22" stroke="#6366f1" stroke-opacity="0.35"/>
+  <rect x="102" y="200" width="68" height="8" rx="4" fill="#c7d2fe"/>
+  <rect x="102" y="236" width="82" height="8" rx="4" fill="#94a3b8" fill-opacity="0.35"/>
+  <rect x="102" y="266" width="64" height="8" rx="4" fill="#94a3b8" fill-opacity="0.35"/>
+  <rect x="102" y="296" width="76" height="8" rx="4" fill="#94a3b8" fill-opacity="0.35"/>
+  <rect x="102" y="326" width="58" height="8" rx="4" fill="#94a3b8" fill-opacity="0.35"/>
+  <rect x="102" y="356" width="72" height="8" rx="4" fill="#94a3b8" fill-opacity="0.35"/>
+  <rect x="88" y="392" width="126" height="26" rx="8" fill="#10b981" fill-opacity="0.12" stroke="#10b981" stroke-opacity="0.3"/>
+  <circle cx="104" cy="405" r="4" fill="#34d399"/>
+  <text x="116" y="409" fill="#a7f3d0" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="10.5" font-weight="600">Bulut Senkron</text>
+
+  <!-- Main Workspace Top Cards (Live Sections) -->
+  <rect x="248" y="118" width="150" height="84" rx="14" fill="#ffffff" fill-opacity="0.04" stroke="#ffffff" stroke-opacity="0.08"/>
+  <rect x="266" y="136" width="56" height="8" rx="4" fill="#818cf8" fill-opacity="0.8"/>
+  <rect x="266" y="156" width="96" height="14" rx="5" fill="#e2e8f0" fill-opacity="0.85"/>
+  <rect x="266" y="178" width="64" height="7" rx="3.5" fill="#94a3b8" fill-opacity="0.35"/>
+
+  <rect x="412" y="118" width="150" height="84" rx="14" fill="#ffffff" fill-opacity="0.04" stroke="#ffffff" stroke-opacity="0.08"/>
+  <rect x="430" y="136" width="48" height="8" rx="4" fill="#34d399" fill-opacity="0.8"/>
+  <rect x="430" y="156" width="84" height="14" rx="5" fill="#e2e8f0" fill-opacity="0.85"/>
+  <rect x="430" y="178" width="76" height="7" rx="3.5" fill="#94a3b8" fill-opacity="0.35"/>
+
+  <rect x="576" y="118" width="150" height="84" rx="14" fill="#ffffff" fill-opacity="0.04" stroke="#ffffff" stroke-opacity="0.08"/>
+  <rect x="594" y="136" width="62" height="8" rx="4" fill="#38bdf8" fill-opacity="0.8"/>
+  <rect x="594" y="156" width="92" height="14" rx="5" fill="#e2e8f0" fill-opacity="0.85"/>
+  <rect x="594" y="178" width="58" height="7" rx="3.5" fill="#94a3b8" fill-opacity="0.35"/>
+
+  <!-- Analytics Panel -->
+  <rect x="248" y="218" width="478" height="134" rx="14" fill="#ffffff" fill-opacity="0.04" stroke="#ffffff" stroke-opacity="0.08"/>
+  <text x="270" y="244" fill="#e2e8f0" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="12" font-weight="600">Gerçek Ziyaret &amp; Analitik Akışı</text>
+  <rect x="618" y="229" width="88" height="22" rx="11" fill="#6366f1" fill-opacity="0.18"/>
+  <text x="662" y="244" text-anchor="middle" fill="#c7d2fe" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="10" font-weight="600">Sıfır Sahte Veri</text>
+
+  <!-- Bars -->
+  <rect x="278" y="302" width="26" height="32" rx="6" fill="url(#ea-bar)"/>
+  <rect x="318" y="286" width="26" height="48" rx="6" fill="url(#ea-bar)"/>
+  <rect x="358" y="294" width="26" height="40" rx="6" fill="url(#ea-bar)"/>
+  <rect x="398" y="274" width="26" height="60" rx="6" fill="url(#ea-bar)"/>
+  <rect x="438" y="282" width="26" height="52" rx="6" fill="url(#ea-bar)"/>
+  <rect x="478" y="264" width="26" height="70" rx="6" fill="url(#ea-bar)"/>
+  <rect x="518" y="270" width="26" height="64" rx="6" fill="url(#ea-bar)"/>
+
+  <!-- Sparkline on right -->
+  <path d="M566 322 L592 308 L618 314 L644 286 L670 292 L696 268" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="644" cy="286" r="4.5" fill="#38bdf8"/>
+  <circle cx="696" cy="268" r="4.5" fill="#34d399"/>
+
+  <!-- Bottom Section Ordering Pills -->
+  <rect x="248" y="368" width="478" height="64" rx="14" fill="#ffffff" fill-opacity="0.035" stroke="#ffffff" stroke-opacity="0.08"/>
+  <rect x="268" y="384" width="98" height="32" rx="9" fill="#6366f1" fill-opacity="0.2" stroke="#6366f1" stroke-opacity="0.38"/>
+  <text x="317" y="404" text-anchor="middle" fill="#e0e7ff" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11" font-weight="600">⋮⋮ Projeler</text>
+  <rect x="378" y="384" width="98" height="32" rx="9" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.1"/>
+  <text x="427" y="404" text-anchor="middle" fill="#cbd5e1" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11" font-weight="600">⋮⋮ Hizmetler</text>
+  <rect x="488" y="384" width="102" height="32" rx="9" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.1"/>
+  <text x="539" y="404" text-anchor="middle" fill="#cbd5e1" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11" font-weight="600">⋮⋮ Blog / CV</text>
+  <rect x="602" y="384" width="104" height="32" rx="9" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.1"/>
+  <text x="654" y="404" text-anchor="middle" fill="#cbd5e1" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11" font-weight="600">⋮⋮ Randevu</text>
+</svg>

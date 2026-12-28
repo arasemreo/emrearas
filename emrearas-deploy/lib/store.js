@@ -362,8 +362,8 @@ export function createDefaultSections() {
       eyebrowEn: 'Selected Work',
       title: 'Öne Çıkan Projeler',
       titleEn: 'Featured Projects',
-      description: 'Farklı ölçeklerde tasarladığım ve geliştirdiğim güncel çalışmalardan örnekler.',
-      descriptionEn: 'Recent digital products, design systems, and brand experiences.'
+      description: 'Geliştirdiğim gerçek yazılım, otomasyon ve web projeleri.',
+      descriptionEn: 'Real software, automation, and web projects I have built.'
     },
     {
       id: 'sec_services',
@@ -593,7 +593,7 @@ export function createDefaultEnSettings() {
     availabilityLabel: 'Available for new projects',
     headerCtaLabel: 'Get a Quote',
     hero: {
-      badge: 'Independent studio based in Istanbul',
+      badge: 'Based in Erzurum, Turkey',
       headline: 'Designing clean, fast, and memorable digital experiences for modern brands.',
       subtitle:
         'From concept to launch, I partner with startups and teams on product design, web engineering, and scalable design systems.',
@@ -605,7 +605,7 @@ export function createDefaultEnSettings() {
       bioTitle: 'About Me',
       experienceTitle: 'Experience Timeline',
       bio:
-        'Over the past 7 years, I have built web applications, SaaS dashboards, and brand-focused digital showcases. I focus on interfaces that feel effortless, load instantly, and stay easy to maintain.'
+        'I design and build practical web applications, automation tools, and manageable digital platforms with a focus on clean interfaces, performance, and maintainability.'
     },
     contact: {
       cardTitle: 'Direct Contact',
@@ -646,26 +646,15 @@ export function createDefaultCvSettings() {
     mode: 'auto',
     uploadedUrl: '',
     summary:
-      '7+ yıllık deneyime sahip ürün tasarımcısı ve full-stack geliştirici. Karmaşık iş akışlarını sade, hızlı ve ölçeklenebilir web deneyimlerine dönüştürmeye odaklanıyorum.',
+      'Web uygulamaları, otomasyon sistemleri ve içerik yönetim portalları geliştiren yazılım ve dijital ürün geliştiricisi. Karmaşık iş akışlarını sade, hızlı ve güvenilir arayüzlere dönüştürmeye odaklanıyorum.',
     summaryEn:
-      'Product designer and full-stack developer with 7+ years of experience turning complex workflows into clean, fast, and scalable web experiences.',
-    education: [
-      {
-        id: 'edu_1',
-        period: '2014 — 2018',
-        degree: 'Bilgisayar Mühendisliği (Lisans)',
-        school: 'İstanbul Teknik Üniversitesi',
-        note: 'İnsan-Bilgisayar Etkileşimi ve Web Teknolojileri'
-      }
-    ],
+      'Software and digital product developer building web applications, automation systems, and content management portals focused on clarity, speed, and reliability.',
+    education: [],
     languages: [
       { id: 'lng_tr', name: 'Türkçe', level: 'Ana Dil' },
       { id: 'lng_en', name: 'İngilizce', level: 'İleri Düzey (C1)' }
     ],
-    certifications: [
-      { id: 'crt_1', title: 'Google UX Design Professional Certificate', issuer: 'Coursera / Google', year: '2023' },
-      { id: 'crt_2', title: 'Web Accessibility Specialist (WCAG)', issuer: 'IAAP', year: '2024' }
-    ]
+    certifications: []
   };
 }
 
@@ -708,7 +697,7 @@ export function createSeedData(existingAuth = null) {
         { id: 'nav_contact', label: 'İletişim', labelEn: 'Contact', url: '#iletisim', newTab: false }
       ],
       hero: {
-        badge: 'İstanbul merkezli bağımsız stüdyo',
+        badge: 'Palandöken, Erzurum',
         headline: 'Markalar için sade, hızlı ve akılda kalıcı dijital deneyimler tasarlıyorum.',
         subtitle:
           'Fikir aşamasından canlı yayına kadar ürün tasarımı, arayüz geliştirme ve tasarım sistemleri konularında girişimlerle ve ekiplerle çalışıyorum.',
@@ -722,17 +711,13 @@ export function createSeedData(existingAuth = null) {
         bioTitle: 'Kısaca Ben',
         experienceTitle: 'Deneyim Zaman Çizelgesi',
         bio:
-          'Son 7 yıldır web uygulamaları, SaaS panelleri ve marka odaklı dijital vitrinler üretiyorum. Kullanıcıların zahmetsizce kullandığı, performanslı ve bakımı kolay arayüzler kurmaya odaklanıyorum.',
-        stats: [
-          { id: 'st_exp', value: '7+', label: 'Yıl deneyim' },
-          { id: 'st_prj', value: '42', label: 'Tamamlanan proje' },
-          { id: 'st_cli', value: '28', label: 'Mutlu müşteri' }
-        ]
+          'Web uygulamaları, otomasyon sistemleri ve yönetilebilir dijital platformlar geliştiriyorum. Karmaşık süreçleri sade, hızlı ve güvenilir kullanıcı deneyimlerine dönüştürmeye odaklanıyorum.',
+        stats: []
       },
       contact: {
         email: 'merhaba@emrearas.dev',
         phone: '+90 555 000 00 00',
-        location: 'Kadıköy, İstanbul',
+        location: 'Palandöken, Erzurum',
         cardTitle: 'Doğrudan İletişim',
         cardSubtitle:
           'Yeni bir web ürünü, arayüz yenileme veya danışmanlık talebiniz için formu doldurabilir ya da aşağıdaki kanallardan ulaşabilirsiniz.',
@@ -755,11 +740,7 @@ export function createSeedData(existingAuth = null) {
         ]
       },
       socialLinks: [
-        { id: 'soc_github', platform: 'github', label: 'GitHub', url: 'https://github.com/' },
-        { id: 'soc_linkedin', platform: 'linkedin', label: 'LinkedIn', url: 'https://linkedin.com/' },
-        { id: 'soc_instagram', platform: 'instagram', label: 'Instagram', url: 'https://instagram.com/' },
-        { id: 'soc_x', platform: 'x', label: 'X', url: 'https://x.com/' },
-        { id: 'soc_behance', platform: 'behance', label: 'Behance', url: 'https://behance.net/' }
+        { id: 'soc_github', platform: 'github', label: 'GitHub', url: 'https://github.com/arasemreo' }
       ],
       theme: {
         mode: 'dark',
@@ -796,92 +777,48 @@ export function createSeedData(existingAuth = null) {
     sections: createDefaultSections(),
     projects: [
       {
-        id: 'prj_kuzey_analitik',
-        title: 'Kuzey Analitik Paneli',
-        titleEn: 'Kuzey Analytics Dashboard',
+        id: 'prj_nos_nobet',
+        title: 'NOS — Nöbet Oluşturma Sistemi',
+        titleEn: 'NOS — Shift Scheduling System',
+        category: 'Otomasyon Sistemi',
+        categoryEn: 'Automation System',
+        summary: 'Nöbet çizelgelerini adil, çakışmasız ve kurallara uygun biçimde otomatik oluşturan nöbet planlama ve otomasyon sistemi.',
+        summaryEn: 'Automated shift scheduling system that generates fair, conflict-free duty rosters according to custom rules.',
+        description:
+          'Eczane ve ekip nöbet süreçlerindeki manuel planlama yükünü ortadan kaldırmak için geliştirilen otomasyon sistemi. Adil nöbet dağılımı, çakışma önleme kontrolleri, özel gün ve izin yönetimi ile hızlı, düzenli ve hatasız nöbet çizelgesi oluşturma imkânı sunar.',
+        descriptionEn:
+          'An automation system built to eliminate manual scheduling overhead in pharmacy and team shift planning. Supports fair distribution rules, conflict prevention checks, holiday and leave handling, and fast roster generation.',
+        client: 'Özel Geliştirme',
+        year: '2026',
+        tags: ['Nöbet Otomasyonu', 'Planlama Algoritması', 'Yazılım', 'Otomasyon'],
+        coverImage: '/assets/project-nos.svg',
+        liveUrl: '',
+        repoUrl: '',
+        featured: true,
+        status: 'published',
+        createdAt: isoAgo(5)
+      },
+      {
+        id: 'prj_emrearas_portal',
+        title: 'Emre Aras — Portföy & Yönetim Portalı',
+        titleEn: 'Emre Aras — Portfolio & Admin Portal',
         category: 'Web Uygulaması',
         categoryEn: 'Web App',
-        summary: 'E-ticaret ekipleri için gerçek zamanlı satış, kohort ve stok takip platformu.',
-        summaryEn: 'Real-time sales, cohort, and inventory tracking platform for e-commerce teams.',
+        summary: 'Sıfır dış bağımlılıkla geliştirilen, tam yetkili yönetim portalına, gerçek analitiğe, bloga ve randevu takvimine sahip kişisel web platformu.',
+        summaryEn: 'Zero-dependency personal web platform featuring a full-control CMS portal, real visitor analytics, blog, and booking calendar.',
         description:
-          'Çoklu mağaza verilerini tek bir sade kontrol panelinde birleştiren SaaS ürünü. Modüler grafik bileşenleri, klavye kısayolları ve karanlık/aydınlık tema desteğiyle ekip içi raporlama süresi %60 azaltıldı.',
+          'Yalnızca yerleşik Node.js modülleriyle geliştirilen uçtan uca kişisel marka sitesi ve içerik yönetim sistemi (CMS). Canlı tema özelleştirme, TR/EN çift dil desteği, gerçek tekil ziyaretçi ve kaynak analitiği, sürükle-bırak bölüm sıralama, yazdırılabilir CV sayfası ve Upstash Redis bulut kalıcılığı içerir.',
         descriptionEn:
-          'A SaaS product unifying multi-store metrics into one clean control center. Modular charts, keyboard shortcuts, and dark/light themes reduced team reporting time by 60%.',
-        client: 'Kuzey Teknoloji',
+          'An end-to-end personal website and CMS built purely with native Node.js modules. Includes live theme customization, TR/EN bilingual support, real unique visitor & referrer analytics, drag-and-drop section ordering, printable CV page, and Upstash Redis cloud persistence.',
+        client: 'Emre Aras',
         year: '2026',
-        tags: ['Dashboard', 'Design System', 'Performans', 'E-Ticaret'],
-        coverImage: '/assets/project-1.svg',
-        liveUrl: 'https://example.com/kuzey',
-        repoUrl: 'https://github.com/',
+        tags: ['Node.js', 'Full-Stack', 'CMS Portal', 'Upstash Redis'],
+        coverImage: '/assets/project-portal.svg',
+        liveUrl: 'https://emrearas-6y9q.onrender.com',
+        repoUrl: 'https://github.com/arasemreo/emrearas',
         featured: true,
         status: 'published',
-        createdAt: isoAgo(12)
-      },
-      {
-        id: 'prj_mavi_rota',
-        title: 'Mavi Rota Seyahat Uygulaması',
-        titleEn: 'Blue Route Travel App',
-        category: 'Mobil Uygulama',
-        categoryEn: 'Mobile App',
-        summary: 'Kişiselleştirilmiş gezi planları ve çevrimdışı harita deneyimi sunan mobil arayüz.',
-        summaryEn: 'Mobile interface offering personalized itineraries and offline map discovery.',
-        description:
-          'Kullanıcıların hafta sonu kaçamaklarını dakikalar içinde planlamasını sağlayan rota ve keşif uygulaması. Akıcı geçişler, yüksek kontrastlı dış mekan modu ve tek elle kullanım ergonomisi ön planda tutuldu.',
-        descriptionEn:
-          'A trip planning app helping travelers organize weekend getaways in minutes with fluid transitions, outdoor contrast mode, and one-handed ergonomics.',
-        client: 'Mavi Rota Labs',
-        year: '2026',
-        tags: ['Mobil UX', 'Prototipleme', 'Harita', 'iOS / Android'],
-        coverImage: '/assets/project-2.svg',
-        liveUrl: 'https://example.com/mavirota',
-        repoUrl: '',
-        featured: true,
-        status: 'published',
-        createdAt: isoAgo(28)
-      },
-      {
-        id: 'prj_luma_kahve',
-        title: 'Luma Kahve Kavurucusu',
-        titleEn: 'Luma Coffee Roastery',
-        category: 'Marka Kimliği',
-        categoryEn: 'Brand Identity',
-        summary: 'Nitelikli kahve markası için görsel kimlik, ambalaj dili ve dijital vitrin.',
-        summaryEn: 'Visual identity, packaging direction, and online showcase for a specialty coffee roaster.',
-        description:
-          'Sıcak tipografi, sade renk paleti ve hikâye odaklı ürün sunumuyla hem fiziksel paketlerde hem de online abonelik sitesinde tutarlı bir marka dünyası oluşturuldu.',
-        descriptionEn:
-          'Warm typography, restrained colors, and story-driven presentation crafted a cohesive brand across physical bags and the online subscription store.',
-        client: 'Luma Roastery',
-        year: '2025',
-        tags: ['Marka Kimliği', 'Tipografi', 'Web Vitrini', 'Ambalaj'],
-        coverImage: '/assets/project-3.svg',
-        liveUrl: 'https://example.com/luma',
-        repoUrl: '',
-        featured: true,
-        status: 'published',
-        createdAt: isoAgo(46)
-      },
-      {
-        id: 'prj_atlas_egitim',
-        title: 'Atlas UI Tasarım Sistemi',
-        titleEn: 'Atlas UI Design System',
-        category: 'UI/UX Tasarım',
-        categoryEn: 'UI/UX Design',
-        summary: 'Çevrimiçi eğitim platformu için 90+ erişilebilir bileşen içeren çoklu ürün sistemi.',
-        summaryEn: 'Multi-product system with 90+ accessible components for an online learning platform.',
-        description:
-          'Farklı ürün ekiplerinin aynı dilde hızla yeni ekranlar üretebilmesi için token mimarisi, dokümantasyon ve etkileşimli örneklerden oluşan ölçeklenebilir bir bileşen kütüphanesi kurgulandı.',
-        descriptionEn:
-          'A scalable component library featuring design tokens, documentation, and interactive examples enabling multiple teams to ship faster together.',
-        client: 'Atlas Akademi',
-        year: '2025',
-        tags: ['UI Kit', 'Erişilebilirlik', 'Token Mimarisi', 'Figma'],
-        coverImage: '/assets/project-4.svg',
-        liveUrl: 'https://example.com/atlas',
-        repoUrl: 'https://github.com/',
-        featured: false,
-        status: 'published',
-        createdAt: isoAgo(65)
+        createdAt: isoAgo(1)
       }
     ],
     services: [
@@ -951,49 +888,13 @@ export function createSeedData(existingAuth = null) {
     experience: [
       {
         id: 'exp_1',
-        period: '2023 — Günümüz',
-        role: 'Bağımsız Ürün Tasarımcısı & Geliştirici',
-        company: 'Serbest Stüdyo',
-        description: 'Girişimler ve ajanslar için uçtan uca web ürünleri, tasarım sistemleri ve marka vitrinleri geliştiriyorum.'
-      },
-      {
-        id: 'exp_2',
-        period: '2020 — 2023',
-        role: 'Kıdemli Arayüz Geliştiricisi',
-        company: 'Kuzey Teknoloji',
-        description: 'Kurumsal analitik panelinin frontend mimarisini ve paylaşımlı UI bileşen kütüphanesini yönettim.'
-      },
-      {
-        id: 'exp_3',
-        period: '2018 — 2020',
-        role: 'UI/UX Tasarımcısı',
-        company: 'Atölye Dijital',
-        description: 'E-ticaret, fintech ve eğitim sektörlerinde 15+ web ve mobil ürünün arayüz tasarımını üstlendim.'
+        period: '2025 — Günümüz',
+        role: 'Yazılım & Dijital Ürün Geliştirici',
+        company: 'Bağımsız Çalışmalar',
+        description: 'Web uygulamaları, otomasyon sistemleri (NOS) ve yönetilebilir dijital platformlar tasarlayıp geliştiriyorum.'
       }
     ],
-    testimonials: [
-      {
-        id: 'tst_1',
-        author: 'Selin Kaya',
-        role: 'Ürün Müdürü, Kuzey Teknoloji',
-        quote: 'Karmaşık analitik ekranlarını ekibimizin her gün keyifle kullandığı sade bir yapıya dönüştürdü. İletişim ve teslim disiplini kusursuzdu.',
-        rating: 5
-      },
-      {
-        id: 'tst_2',
-        author: 'Kerem Arslan',
-        role: 'Kurucu, Luma Roastery',
-        quote: 'Markamızın ruhunu ilk görüşmede yakaladı. Yeni site yayına girdikten sonraki ilk ayda abonelik taleplerimiz belirgin şekilde arttı.',
-        rating: 5
-      },
-      {
-        id: 'tst_3',
-        author: 'Elif Demir',
-        role: 'Teknoloji Lideri, Atlas Akademi',
-        quote: 'Kurduğu tasarım sistemi sayesinde farklı takımların ürettiği sayfalar artık tek bir elden çıkmış gibi görünüyor ve çok daha hızlı geliştiriliyor.',
-        rating: 5
-      }
-    ],
+    testimonials: [],
     bookings: [],
     messages: [],
     analytics: createEmptyAnalytics(),
