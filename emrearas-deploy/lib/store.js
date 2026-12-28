@@ -717,6 +717,89 @@ A tiny zero-dependency \`lib/cloud.js\` adapter syncs everything over the **Upst
       publishedAt: isoAgo(20),
       createdAt: isoAgo(20),
       updatedAt: isoAgo(20)
+    },
+    {
+      id: 'post_ozel_web_yazilimi_rehberi',
+      slug: 'ozel-web-yazilimi-ve-yonetim-paneli-secimi-rehberi',
+      title: 'Özel Web Yazılımı mı Hazır Şablon mu? İşletmeler İçin Teknik Rehber',
+      titleEn: 'Custom Web Software vs Templates: A Technical Guide for Teams',
+      excerpt: 'Hız, güvenlik, teknik SEO ve yönetilebilirlik açısından özel web yazılımı ile hazır şablonların gerçek karşılaştırması.',
+      excerptEn: 'A practical comparison of custom web applications versus templates across speed, security, SEO, and maintainability.',
+      content: `Bir web sitesi veya işletme paneli yaptırırken en sık sorulan soru şudur: hazır bir şablon mu kullanmalıyım, yoksa ihtiyaca özel yazılım mı geliştirmeliyim?
+
+## 1. Hız ve Teknik SEO Performansı
+Hazır şablonlar çoğu zaman kullanılmayan eklentiler ve ağır kütüphanelerle birlikte gelir. Özel geliştirilen **Node.js** veya modern web uygulamalarında yalnızca gerekli kod çalışır; sayfalar daha hızlı açılır ve arama motorları içeriği temiz HTML ile doğrudan okur.
+
+## 2. Güvenlik ve Bakım Yükü
+Çok kullanılan hazır sistemlerde eklenti güncellemeleri ve bilinen açıklar sürekli takip gerektirir. Sade, az bağımlılıklı bir mimaride saldırı yüzeyi küçüktür ve kontrol tamamen sizdedir.
+
+## 3. Gerçek İş Akışına Uyum
+Hazır paneller genellikle sizi kendi kalıbına uydurmaya çalışır. Özel yönetim portalı ise yalnızca sizin kullandığınız alanları, randevu akışını, bildirimleri ve raporları tek ekranda sunar.
+
+## Ne Zaman Hangisini Seçmeli?
+- **Kısa ömürlü basit tanıtım sayfası:** Hazır çözüm yeterli olabilir.
+- **Büyüyen marka, otomasyon, randevu veya özel yönetim paneli:** Özel web yazılımı uzun vadede daha hızlı, güvenli ve esnek bir yatırımdır.`,
+      contentEn: `When planning a website or internal dashboard, teams often weigh ready-made templates against custom web development.
+
+## 1. Speed & Technical SEO
+Templates frequently ship unused plugins and bloated bundles. Custom web apps load only what they need, delivering faster pages and clean semantic HTML for search engines.
+
+## 2. Security & Maintenance
+Popular plugin ecosystems demand constant patching. A lean, low-dependency codebase keeps the attack surface small and fully under your control.
+
+## 3. Fit to Real Workflows
+Custom admin portals reflect your actual business flow — bookings, content, leads, and alerts — without forcing awkward workarounds.`,
+      category: 'Web Yazılım',
+      tags: ['Web Yazılım', 'CMS', 'SEO', 'Performans'],
+      coverImage: '/assets/project-portal.svg',
+      readingTime: 4,
+      status: 'published',
+      featured: false,
+      views: 0,
+      publishedAt: isoAgo(3),
+      createdAt: isoAgo(3),
+      updatedAt: isoAgo(3)
+    },
+    {
+      id: 'post_isletmeler_icin_yazilim_otomasyonu',
+      slug: 'isletmeler-icin-yazilim-otomasyonu-manuel-sureclerden-kurtulmak',
+      title: 'İşletmeler İçin Yazılım Otomasyonu: Manuel Tablolardan Hızlı Sistemlere',
+      titleEn: 'Software Automation for Teams: Moving Beyond Manual Spreadsheets',
+      excerpt: 'Tekrarlayan çizelge, nöbet, rapor ve bildirim süreçlerini özel otomasyon yazılımlarıyla dakikalara indirme yaklaşımı.',
+      excerptEn: 'How custom rule-based automation replaces error-prone manual schedules, spreadsheets, and repetitive reporting.',
+      content: `Birçok ekip hâlâ nöbet çizelgelerini, iş takibini veya günlük raporları dağınık tablolar üzerinden elle yönetiyor. Küçük gibi görünen bu işler her hafta saatler alır ve hata riskini büyütür.
+
+## 1. Otomasyona En Uygun Süreçler
+- Tekrarlayan kural ve kısıt kontrolleri (**ör. NOS Nöbet Oluşturma Sistemi**)
+- Form veya randevu geldiğinde anlık **Telegram / Webhook** bildirimi
+- Tek tıkla dışa aktarılabilen listeler ve özet raporlar
+
+## 2. Kural Motoru + İnsan Onayı
+İyi bir otomasyon sistemi karmaşık hesapları saniyeler içinde yapar; fakat son kontrolü her zaman kullanıcıya bırakır. Elle değişiklik yapıldığında çakışmalar anında yeniden kontrol edilir.
+
+## 3. Ölçülebilir Kazanım
+Amaç teknolojiyi karmaşıklaştırmak değil, ekibin enerjisini tekrarlayan tablo işlerinden kurtarıp asıl üretime yönlendirmektir.
+
+> Tekrarlayan her manuel kontrol, otomasyona dönüştürülmeyi bekleyen bir yazılım fırsatıdır.`,
+      contentEn: `Many teams still run schedules, checklists, and daily reporting in disconnected spreadsheets — losing hours every week to manual checks.
+
+## 1. Best Candidates for Automation
+- Rule-heavy scheduling and conflict checks (such as **NOS**)
+- Instant **Telegram / Webhook** alerts on new leads or bookings
+- One-click exports and clean operational dashboards
+
+## 2. Rule Engine + Human Control
+Good automation handles heavy constraints in seconds while letting operators review and adjust final schedules with live validation.`,
+      category: 'Otomasyon',
+      tags: ['Otomasyon Yazılımı', 'Özel Yazılım', 'Verimlilik', 'Node.js'],
+      coverImage: '/assets/project-nos.svg',
+      readingTime: 4,
+      status: 'published',
+      featured: false,
+      views: 0,
+      publishedAt: isoAgo(2),
+      createdAt: isoAgo(2),
+      updatedAt: isoAgo(2)
     }
   ];
 }
@@ -754,8 +837,8 @@ export function createDefaultEnSettings() {
     },
     footerText: '© 2026 Emre Aras. All rights reserved.',
     seo: {
-      title: 'Emre Aras — Product Designer & Full-Stack Developer',
-      description: 'Personal portfolio of Emre Aras: web applications, UI/UX design, brand identity, and consulting.'
+      title: 'Emre Aras — Full-Stack Software Developer | Web Apps & Automation',
+      description: 'Full-stack software developer Emre Aras: Node.js & React web applications, custom CMS portals, NOS shift scheduling automation, and UI/UX engineering.'
     }
   };
 }
@@ -987,9 +1070,14 @@ export function createSeedData(existingAuth = null) {
         afterImage: ''
       },
       seo: {
-        title: 'Emre Aras — Ürün Tasarımcısı & Full-Stack Geliştirici',
+        title: 'Emre Aras — Full-Stack Yazılım Geliştirici | Web Uygulamaları & Otomasyon',
         description:
-          'Emre Aras kişisel portföyü: web uygulamaları, UI/UX tasarım, marka kimliği ve teknik danışmanlık.'
+          'Full-Stack yazılım geliştirici Emre Aras: Node.js & React web uygulamaları, özel yönetim portalları (CMS), NOS nöbet otomasyon sistemi ve modern arayüz tasarımı.',
+        keywords:
+          'yazılım geliştirici, full-stack developer, web yazılım, Node.js geliştirici, React, otomasyon yazılımı, nöbet oluşturma sistemi, özel yönetim paneli, Emre Aras, Erzurum yazılım',
+        googleVerification: '',
+        bingVerification: '',
+        yandexVerification: ''
       },
       footer: {
         text: '© 2026 Emre Aras. Tüm hakları saklıdır.',
@@ -1572,6 +1660,14 @@ function sanitizeCvSettings(input, base) {
 
 function mergeWithDefaults(data) {
   const seed = createSeedData(data?.auth || null);
+  const rawSettings = data?.settings && typeof data.settings === 'object' ? { ...data.settings } : undefined;
+  if (
+    rawSettings?.seo &&
+    rawSettings.seo.keywords === undefined &&
+    rawSettings.seo.title === 'Emre Aras — Ürün Tasarımcısı & Full-Stack Geliştirici'
+  ) {
+    rawSettings.seo = { ...seed.settings.seo };
+  }
   return {
     auth: data?.auth && typeof data.auth.username === 'string' && typeof data.auth.passwordHash === 'string'
       ? {
@@ -1581,7 +1677,7 @@ function mergeWithDefaults(data) {
           updatedAt: data.auth.updatedAt || seed.auth.updatedAt
         }
       : seed.auth,
-    settings: sanitizeSettings(data?.settings, seed.settings),
+    settings: sanitizeSettings(rawSettings, seed.settings),
     sections: mergeSections(data?.sections),
     projects: Array.isArray(data?.projects) ? data.projects : seed.projects,
     services: Array.isArray(data?.services) ? data.services : seed.services,
@@ -1824,7 +1920,19 @@ export function sanitizeSettings(input, base) {
     },
     seo: {
       title: sanitizeString(src.seo?.title, 140, base.seo.title),
-      description: sanitizeString(src.seo?.description, 300, base.seo.description)
+      description: sanitizeString(src.seo?.description, 300, base.seo.description),
+      keywords: src.seo?.keywords !== undefined
+        ? sanitizeString(src.seo.keywords, 400)
+        : (base.seo?.keywords || ''),
+      googleVerification: src.seo?.googleVerification !== undefined
+        ? sanitizeString(src.seo.googleVerification, 120)
+        : (base.seo?.googleVerification || ''),
+      bingVerification: src.seo?.bingVerification !== undefined
+        ? sanitizeString(src.seo.bingVerification, 120)
+        : (base.seo?.bingVerification || ''),
+      yandexVerification: src.seo?.yandexVerification !== undefined
+        ? sanitizeString(src.seo.yandexVerification, 120)
+        : (base.seo?.yandexVerification || '')
     },
     footer: {
       text: footerText,

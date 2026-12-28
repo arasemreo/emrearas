@@ -263,6 +263,23 @@ function sendTrack(type, id = '', label = '') {
   }
 }
 
+function slugifyProject(project) {
+  return String(project?.title || project?.id || 'proje')
+    .toLowerCase()
+    .trim()
+    .replaceAll('ç', 'c')
+    .replaceAll('ğ', 'g')
+    .replaceAll('ı', 'i')
+    .replaceAll('İ', 'i')
+    .replaceAll('ö', 'o')
+    .replaceAll('ş', 's')
+    .replaceAll('ü', 'u')
+    .replace(/[^a-z0-9-]+/g, '-')
+    .replace(/-+/g, '-')
+    .replace(/^-|-$/g, '')
+    .slice(0, 80) || String(project?.id || 'proje');
+}
+
 function applyThemeAndSeo(settings) {
   const html = document.documentElement;
   const th = settings.theme || {};
@@ -305,6 +322,8 @@ function applyThemeAndSeo(settings) {
   const metaDesc = document.querySelector('meta[name="description"]');
   const descVal = pick(settings.seo?.description, settings.en?.seo?.description);
   if (metaDesc && descVal) metaDesc.setAttribute('content', descVal);
+  const metaKw = document.querySelector('meta[name="keywords"]');
+  if (metaKw && settings.seo?.keywords) metaKw.setAttribute('content', settings.seo.keywords);
 }
 
 function renderHeader(settings) {
@@ -939,7 +958,7 @@ function renderProjectsContent(projects) {
             <span class="project-category">${escapeHtml(catOf(p))}</span>
             <span>${escapeHtml(p.year || '')}</span>
           </div>
-          <h3 class="project-title">${escapeHtml(pick(p.title, p.titleEn))}</h3>
+          <h3 class="project-title"><a href="/proje/${encodeURIComponent(slugifyProject(p))}" class="card-title-link">${escapeHtml(pick(p.title, p.titleEn))}</a></h3>
           <p class="project-summary">${escapeHtml(pick(p.summary, p.summaryEn))}</p>
           <div class="tag-list">${tags}</div>
         </div>
@@ -955,7 +974,12 @@ function renderProjectsContent(projects) {
         openProjectModal(project);
       }
     };
-    card.addEventListener('click', open);
+    card.addEventListener('click', (e) => {
+      const link = e.target.closest('a.card-title-link');
+      if (link && (e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0)) return;
+      if (link) e.preventDefault();
+      open();
+    });
     card.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
   });
 }
@@ -998,7 +1022,7 @@ function renderBlogContent(posts) {
             <span class="project-category">${escapeHtml(p.category || 'Blog')}</span>
             <span>${Number(p.readingTime) || 2} ${escapeHtml(t('minRead'))}</span>
           </div>
-          <h3 class="blog-title">${escapeHtml(pick(p.title, p.titleEn))}</h3>
+          <h3 class="blog-title"><a href="/yazi/${encodeURIComponent(p.slug)}" class="card-title-link">${escapeHtml(pick(p.title, p.titleEn))}</a></h3>
           <p class="blog-excerpt">${escapeHtml(pick(p.excerpt, p.excerptEn))}</p>
         </div>
       </article>
@@ -1007,7 +1031,12 @@ function renderBlogContent(posts) {
 
   grid.querySelectorAll('.blog-card').forEach((card) => {
     const open = () => openPostModal(card.dataset.postSlug);
-    card.addEventListener('click', open);
+    card.addEventListener('click', (e) => {
+      const link = e.target.closest('a.card-title-link');
+      if (link && (e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0)) return;
+      if (link) e.preventDefault();
+      open();
+    });
     card.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
   });
 }
@@ -1612,10 +1641,17 @@ async function init() {
     renderSite();
     checkAdminPill();
 
-    // Auto-open blog article if navigated directly via /yazi/:slug or /blog/:slug
-    const match = window.location.pathname.match(/^\/(?:yazi|blog)\/([^/]+)$/);
-    if (match) {
-      openPostModal(decodeURIComponent(match[1]));
+    // Auto-open blog article or project detail if navigated directly via SEO permalink
+    const postMatch = window.location.pathname.match(/^\/(?:yazi|blog)\/([^/]+)$/);
+    if (postMatch) {
+      openPostModal(decodeURIComponent(postMatch[1]));
+    } else {
+      const prjMatch = window.location.pathname.match(/^\/(?:proje|project)\/([^/]+)$/);
+      if (prjMatch) {
+        const key = decodeURIComponent(prjMatch[1]);
+        const found = (siteData.projects || []).find((p) => p.id === key || slugifyProject(p) === key);
+        if (found) openProjectModal(found);
+      }
     }
   } catch {
     document.getElementById('site-sections').innerHTML =

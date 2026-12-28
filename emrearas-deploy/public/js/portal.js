@@ -806,14 +806,62 @@ function renderSettings(el) {
         </div>
 
         <div class="panel-card settings-span-2">
-          <div class="panel-card-header"><h3>SEO Ayarları</h3></div>
+          <div class="panel-card-header">
+            <h3>SEO &amp; Arama Motoru Görünürlüğü</h3>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <a href="/sitemap.xml" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">Sitemap</a>
+              <a href="/robots.txt" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">robots.txt</a>
+              <a href="/rss.xml" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">RSS</a>
+              <a href="/llms.txt" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">llms.txt</a>
+            </div>
+          </div>
+
+          <div id="seo-serp-preview" style="padding:14px 16px;border-radius:12px;background:var(--bg-hover);border:1px solid var(--border);margin-bottom:16px;">
+            <div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:4px;">Google Arama Önizlemesi</div>
+            <div id="serp-url" style="font-size:0.8rem;color:#34d399;margin-bottom:2px;">${escapeHtml(window.location.origin)}/</div>
+            <div id="serp-title" style="font-size:1.05rem;font-weight:700;color:#93c5fd;margin-bottom:4px;">${escapeHtml(s.seo?.title || '')}</div>
+            <div id="serp-desc" style="font-size:0.86rem;color:var(--text-secondary);line-height:1.45;">${escapeHtml(s.seo?.description || '')}</div>
+          </div>
+
           <div class="field">
-            <label for="set-seoTitle">Sayfa Başlığı (Tarayıcı Sekmesi)</label>
-            <input id="set-seoTitle" value="${escapeHtml(s.seo?.title || '')}">
+            <label for="set-seoTitle" style="display:flex;justify-content:space-between;align-items:center;">
+              <span>Sayfa Başlığı (Google &amp; Tarayıcı Sekmesi)</span>
+              <span id="seo-title-count" style="font-size:0.78rem;color:var(--text-muted);">${(s.seo?.title || '').length}/60</span>
+            </label>
+            <input id="set-seoTitle" value="${escapeHtml(s.seo?.title || '')}" maxlength="140">
           </div>
           <div class="field">
-            <label for="set-seoDesc">Meta Açıklama</label>
-            <textarea id="set-seoDesc" style="min-height:68px;">${escapeHtml(s.seo?.description || '')}</textarea>
+            <label for="set-seoDesc" style="display:flex;justify-content:space-between;align-items:center;">
+              <span>Meta Açıklama</span>
+              <span id="seo-desc-count" style="font-size:0.78rem;color:var(--text-muted);">${(s.seo?.description || '').length}/160</span>
+            </label>
+            <textarea id="set-seoDesc" style="min-height:68px;" maxlength="300">${escapeHtml(s.seo?.description || '')}</textarea>
+          </div>
+          <div class="field">
+            <label for="set-seoKeywords">Anahtar Kelimeler (virgülle ayırın)</label>
+            <input id="set-seoKeywords" value="${escapeHtml(s.seo?.keywords || '')}" maxlength="400" placeholder="yazılım geliştirici, Node.js, web yazılım, otomasyon...">
+          </div>
+
+          <div class="form-row-3">
+            <div class="field">
+              <label for="set-seoGoogle">Google Search Console Kodu</label>
+              <input id="set-seoGoogle" value="${escapeHtml(s.seo?.googleVerification || '')}" placeholder="meta content değeri">
+            </div>
+            <div class="field">
+              <label for="set-seoBing">Bing Webmaster Kodu</label>
+              <input id="set-seoBing" value="${escapeHtml(s.seo?.bingVerification || '')}" placeholder="msvalidate.01 değeri">
+            </div>
+            <div class="field">
+              <label for="set-seoYandex">Yandex Webmaster Kodu</label>
+              <input id="set-seoYandex" value="${escapeHtml(s.seo?.yandexVerification || '')}" placeholder="yandex-verification değeri">
+            </div>
+          </div>
+
+          <div style="padding:12px 14px;border-radius:10px;background:var(--bg-hover);font-size:0.82rem;color:var(--text-secondary);line-height:1.55;">
+            <strong>Hızlı Kayıt Adımları:</strong>
+            1) <a href="https://search.google.com/search-console" target="_blank" rel="noopener" style="color:var(--accent);">Google Search Console</a> veya <a href="https://www.bing.com/webmasters" target="_blank" rel="noopener" style="color:var(--accent);">Bing Webmaster Tools</a>’a site adresinizi ekleyin.
+            2) HTML etiketi doğrulama kodunu yukarı yapıştırıp kaydedin.
+            3) Doğrulama sonrası <code>${escapeHtml(window.location.origin)}/sitemap.xml</code> adresini gönderin.
           </div>
         </div>
       </div>
@@ -911,6 +959,23 @@ function renderSettings(el) {
     }
   });
 
+  const seoTitleInput = document.getElementById('set-seoTitle');
+  const seoDescInput = document.getElementById('set-seoDesc');
+  const updateSeoPreview = () => {
+    const tVal = seoTitleInput.value.trim();
+    const dVal = seoDescInput.value.trim();
+    document.getElementById('serp-title').textContent = tVal || 'Sayfa Başlığı';
+    document.getElementById('serp-desc').textContent = dVal || 'Meta açıklama önizlemesi…';
+    const tc = document.getElementById('seo-title-count');
+    const dc = document.getElementById('seo-desc-count');
+    tc.textContent = `${tVal.length}/60`;
+    dc.textContent = `${dVal.length}/160`;
+    tc.style.color = tVal.length > 70 ? 'var(--warning, #f59e0b)' : 'var(--text-muted)';
+    dc.style.color = dVal.length > 170 ? 'var(--warning, #f59e0b)' : 'var(--text-muted)';
+  };
+  seoTitleInput.addEventListener('input', updateSeoPreview);
+  seoDescInput.addEventListener('input', updateSeoPreview);
+
   document.getElementById('settings-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     const payload = {
@@ -961,7 +1026,11 @@ function renderSettings(el) {
       },
       seo: {
         title: document.getElementById('set-seoTitle').value.trim(),
-        description: document.getElementById('set-seoDesc').value.trim()
+        description: document.getElementById('set-seoDesc').value.trim(),
+        keywords: document.getElementById('set-seoKeywords').value.trim(),
+        googleVerification: document.getElementById('set-seoGoogle').value.trim(),
+        bingVerification: document.getElementById('set-seoBing').value.trim(),
+        yandexVerification: document.getElementById('set-seoYandex').value.trim()
       }
     };
 

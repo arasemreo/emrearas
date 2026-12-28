@@ -2,6 +2,7 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import {
   UPLOADS_DIR,
@@ -41,6 +42,15 @@ import {
   cloudDeleteMedia
 } from './lib/cloud.js';
 import { getNotifyConfig, sendNotification } from './lib/notify.js';
+import {
+  findProjectBySlugOrId,
+  buildSeoMetaAndJsonLd,
+  renderSsrMainHtml,
+  renderSsrCvHtml,
+  buildSitemapXml,
+  buildRssXml,
+  buildLlmsTxt
+} from './lib/seo.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -69,6 +79,8 @@ const MIME_TYPES = {
   '.ico': 'image/x-icon',
   '.woff2': 'font/woff2',
   '.xml': 'application/xml; charset=utf-8',
+  '.rss': 'application/rss+xml; charset=utf-8',
+  '.txt': 'text/plain; charset=utf-8',
   '.webmanifest': 'application/manifest+json; charset=utf-8'
 };
 
@@ -169,9 +181,32 @@ function sendJson(res, status, data, extraHeaders = {}) {
     'Content-Type': 'application/json; charset=utf-8',
     'Cache-Control': 'no-store',
     'X-Content-Type-Options': 'nosniff',
+    'X-Robots-Tag': 'noindex, nofollow',
     ...extraHeaders
   });
   res.end(body);
+}
+
+function sendBufferedResponse(req, res, status, contentType, bodyInput, extraHeaders = {}) {
+  const raw = Buffer.isBuffer(bodyInput) ? bodyInput : Buffer.from(String(bodyInput ?? ''), 'utf8');
+  const acceptEnc = String(req.headers['accept-encoding'] || '');
+  const compressible = /^(text\/|application\/(json|xml|rss\+xml|javascript)|image\/svg\+xml)/i.test(contentType);
+  const useGzip = acceptEnc.includes('gzip') && raw.length > 1024 && compressible;
+  const payload = useGzip ? zlib.gzipSync(raw) : raw;
+  const headers = {
+    'Content-Type': contentType,
+    'Content-Length': payload.length,
+    'Vary': 'Accept-Encoding',
+    'X-Content-Type-Options': 'nosniff',
+    ...(useGzip ? { 'Content-Encoding': 'gzip' } : {}),
+    ...extraHeaders
+  };
+  res.writeHead(status, headers);
+  if (req.method === 'HEAD') {
+    res.end();
+    return;
+  }
+  res.end(payload);
 }
 
 function sendText(res, status, text) {
@@ -223,7 +258,7 @@ function readJsonBody(req, maxBytes = 1024 * 1024) {
   });
 }
 
-function serveFile(res, baseDir, relativePath, cacheControl = 'no-cache') {
+function serveFile(res, baseDir, relativePath, cacheControl = 'no-cache', extraHeaders = {}, method = 'GET') {
   const resolvedBase = path.resolve(baseDir);
   let decoded;
   try {
@@ -256,8 +291,13 @@ function serveFile(res, baseDir, relativePath, cacheControl = 'no-cache') {
     'Content-Type': contentType,
     'Content-Length': stat.size,
     'Cache-Control': cacheControl,
-    'X-Content-Type-Options': 'nosniff'
+    'X-Content-Type-Options': 'nosniff',
+    ...extraHeaders
   });
+  if (method === 'HEAD') {
+    res.end();
+    return;
+  }
   fs.createReadStream(target).pipe(res);
 }
 
@@ -363,7 +403,7 @@ function getBaseOrigin(req) {
   return `${proto}://${host}`;
 }
 
-function renderIndexHtmlWithSeo(req, res, postSlug = null) {
+function renderIndexHtmlWithSeo(req, res, { postSlug = null, projectSlug = null } = {}) {
   const indexPath = path.join(PUBLIC_DIR, 'index.html');
   let html;
   try {
@@ -373,57 +413,56 @@ function renderIndexHtmlWithSeo(req, res, postSlug = null) {
   }
 
   const origin = getBaseOrigin(req);
-  const seo = db.settings?.seo || {};
-  let title = seo.title || `${db.settings?.ownerName || 'Emre Aras'} — Portföy`;
-  let description = seo.description || 'Kişisel portföy, projeler ve yönetim portalı.';
-  let ogImage = `${origin}/assets/og-card.png`;
-  let ogType = 'website';
-  let pageUrl = `${origin}/`;
+  let post = null;
+  let project = null;
+  let pageType = 'home';
 
   if (postSlug) {
-    const post = db.posts.find((p) => p.status === 'published' && (p.slug === postSlug || p.id === postSlug));
-    if (post) {
-      title = `${post.title} — ${db.settings?.ownerName || 'Emre Aras'}`;
-      description = post.excerpt || description;
-      ogType = 'article';
-      pageUrl = `${origin}/yazi/${encodeURIComponent(post.slug)}`;
-      const cover = String(post.coverImage || '');
-      if (cover && /\.(png|jpe?g|webp)$/i.test(cover)) {
-        ogImage = cover.startsWith('http') ? cover : `${origin}${cover.startsWith('/') ? '' : '/'}${cover}`;
-      }
-    }
+    post = db.posts.find((p) => p.status === 'published' && (p.slug === postSlug || p.id === postSlug)) || null;
+    if (post) pageType = 'post';
+  } else if (projectSlug) {
+    project = findProjectBySlugOrId(db.projects, projectSlug);
+    if (project) pageType = 'project';
   }
 
-  const metaBlock = [
-    `<title>${escapeAttr(title)}</title>`,
-    `<meta name="description" content="${escapeAttr(description)}">`,
-    `<meta property="og:type" content="${ogType}">`,
-    `<meta property="og:site_name" content="${escapeAttr(db.settings?.ownerName || 'Emre Aras')}">`,
-    `<meta property="og:title" content="${escapeAttr(title)}">`,
-    `<meta property="og:description" content="${escapeAttr(description)}">`,
-    `<meta property="og:url" content="${escapeAttr(pageUrl)}">`,
-    `<meta property="og:image" content="${escapeAttr(ogImage)}">`,
-    `<meta property="og:image:width" content="1200">`,
-    `<meta property="og:image:height" content="630">`,
-    `<meta name="twitter:card" content="summary_large_image">`,
-    `<meta name="twitter:title" content="${escapeAttr(title)}">`,
-    `<meta name="twitter:description" content="${escapeAttr(description)}">`,
-    `<meta name="twitter:image" content="${escapeAttr(ogImage)}">`,
-    `<link rel="canonical" href="${escapeAttr(pageUrl)}">`
-  ].join('\n  ');
+  const metaBlock = buildSeoMetaAndJsonLd({ db, origin, post, project, pageType });
+  const ssrMain = renderSsrMainHtml({ db, origin, post, project });
 
-  const rendered = html.includes('<!-- SEO_META -->')
+  let rendered = html.includes('<!-- SEO_META -->')
     ? html.replace('<!-- SEO_META -->', metaBlock)
     : html;
+  rendered = rendered.includes('<!-- SSR_CONTENT -->')
+    ? rendered.replace('<!-- SSR_CONTENT -->', ssrMain)
+    : rendered;
 
-  const buf = Buffer.from(rendered, 'utf8');
-  res.writeHead(200, {
-    'Content-Type': 'text/html; charset=utf-8',
-    'Content-Length': buf.length,
-    'Cache-Control': 'no-cache',
-    'X-Content-Type-Options': 'nosniff'
+  return sendBufferedResponse(req, res, 200, 'text/html; charset=utf-8', rendered, {
+    'Cache-Control': 'no-cache'
   });
-  res.end(buf);
+}
+
+function renderCvHtmlWithSeo(req, res) {
+  const cvPath = path.join(PUBLIC_DIR, 'cv.html');
+  let html;
+  try {
+    html = fs.readFileSync(cvPath, 'utf8');
+  } catch {
+    return sendText(res, 404, 'Sayfa bulunamadı.');
+  }
+
+  const origin = getBaseOrigin(req);
+  const metaBlock = buildSeoMetaAndJsonLd({ db, origin, pageType: 'cv' });
+  const ssrCv = renderSsrCvHtml(db);
+
+  let rendered = html.includes('<!-- SEO_META -->')
+    ? html.replace('<!-- SEO_META -->', metaBlock)
+    : html;
+  rendered = rendered.includes('<!-- SSR_CV -->')
+    ? rendered.replace('<!-- SSR_CV -->', ssrCv)
+    : rendered;
+
+  return sendBufferedResponse(req, res, 200, 'text/html; charset=utf-8', rendered, {
+    'Cache-Control': 'no-cache'
+  });
 }
 
 function detectReferrer(refererHeader, hostHeader) {
@@ -586,45 +625,41 @@ const server = http.createServer(async (req, res) => {
       });
     }
 
+    const isGetOrHead = method === 'GET' || method === 'HEAD';
+
     // Favicon & SEO
-    if (pathname === '/favicon.ico' && (method === 'GET' || method === 'HEAD')) {
-      return serveFile(res, ASSETS_DIR, 'favicon.svg', 'public, max-age=86400');
+    if (pathname === '/favicon.ico' && isGetOrHead) {
+      return serveFile(res, ASSETS_DIR, 'favicon.svg', 'public, max-age=86400', {}, method);
     }
-    if (pathname === '/robots.txt' && method === 'GET') {
+    if (pathname === '/robots.txt' && isGetOrHead) {
       const origin = getBaseOrigin(req);
       const body = `User-agent: *\nAllow: /\nDisallow: /portal\nDisallow: /app\nDisallow: /api/\nSitemap: ${origin}/sitemap.xml\n`;
-      return sendText(res, 200, body);
-    }
-    if (pathname === '/sitemap.xml' && method === 'GET') {
-      const origin = getBaseOrigin(req);
-      const today = new Date().toISOString().slice(0, 10);
-      const urls = [
-        { loc: `${origin}/`, lastmod: today, priority: '1.0' },
-        { loc: `${origin}/cv`, lastmod: today, priority: '0.8' },
-        ...db.posts
-          .filter((p) => p.status === 'published')
-          .map((p) => ({
-            loc: `${origin}/yazi/${encodeURIComponent(p.slug)}`,
-            lastmod: String(p.updatedAt || p.publishedAt || today).slice(0, 10),
-            priority: '0.7'
-          }))
-      ];
-      const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls
-        .map((u) => `  <url><loc>${escapeAttr(u.loc)}</loc><lastmod>${u.lastmod}</lastmod><priority>${u.priority}</priority></url>`)
-        .join('\n')}\n</urlset>\n`;
-      const buf = Buffer.from(xml, 'utf8');
-      res.writeHead(200, {
-        'Content-Type': 'application/xml; charset=utf-8',
-        'Content-Length': buf.length,
-        'Cache-Control': 'public, max-age=3600',
-        'X-Content-Type-Options': 'nosniff'
+      return sendBufferedResponse(req, res, 200, 'text/plain; charset=utf-8', body, {
+        'Cache-Control': 'public, max-age=3600'
       });
-      return res.end(buf);
+    }
+    if (pathname === '/sitemap.xml' && isGetOrHead) {
+      const origin = getBaseOrigin(req);
+      return sendBufferedResponse(req, res, 200, 'application/xml; charset=utf-8', buildSitemapXml(db, origin), {
+        'Cache-Control': 'public, max-age=3600'
+      });
+    }
+    if (pathname === '/rss.xml' && isGetOrHead) {
+      const origin = getBaseOrigin(req);
+      return sendBufferedResponse(req, res, 200, 'application/rss+xml; charset=utf-8', buildRssXml(db, origin), {
+        'Cache-Control': 'public, max-age=3600'
+      });
+    }
+    if (pathname === '/llms.txt' && isGetOrHead) {
+      const origin = getBaseOrigin(req);
+      return sendBufferedResponse(req, res, 200, 'text/plain; charset=utf-8', buildLlmsTxt(db, origin), {
+        'Cache-Control': 'public, max-age=3600'
+      });
     }
 
     // iPhone 11 PWA Companion App routes
-    if ((pathname === '/app' || pathname === '/app/' || pathname === '/app.html') && method === 'GET') {
-      return serveFile(res, PUBLIC_DIR, 'app.html', 'no-cache');
+    if ((pathname === '/app' || pathname === '/app/' || pathname === '/app.html') && isGetOrHead) {
+      return serveFile(res, PUBLIC_DIR, 'app.html', 'no-cache', { 'X-Robots-Tag': 'noindex, nofollow' }, method);
     }
     if (pathname === '/manifest-app.json' && method === 'GET') {
       const manifestPath = path.join(PUBLIC_DIR, 'manifest-app.json');
@@ -659,18 +694,22 @@ const server = http.createServer(async (req, res) => {
     }
 
     // Page routes
-    if ((pathname === '/' || pathname === '/index.html') && method === 'GET') {
-      return renderIndexHtmlWithSeo(req, res, null);
+    if ((pathname === '/' || pathname === '/index.html') && isGetOrHead) {
+      return renderIndexHtmlWithSeo(req, res);
     }
-    if ((pathname === '/portal' || pathname === '/portal/' || pathname === '/portal.html') && method === 'GET') {
-      return serveFile(res, PUBLIC_DIR, 'portal.html', 'no-cache');
+    if ((pathname === '/portal' || pathname === '/portal/' || pathname === '/portal.html') && isGetOrHead) {
+      return serveFile(res, PUBLIC_DIR, 'portal.html', 'no-cache', { 'X-Robots-Tag': 'noindex, nofollow' }, method);
     }
-    if ((pathname === '/cv' || pathname === '/cv/' || pathname === '/cv.html') && method === 'GET') {
-      return serveFile(res, PUBLIC_DIR, 'cv.html', 'no-cache');
+    if ((pathname === '/cv' || pathname === '/cv/' || pathname === '/cv.html') && isGetOrHead) {
+      return renderCvHtmlWithSeo(req, res);
     }
-    if ((pathname.startsWith('/yazi/') || pathname.startsWith('/blog/')) && method === 'GET') {
+    if ((pathname.startsWith('/yazi/') || pathname.startsWith('/blog/')) && isGetOrHead) {
       const slug = decodeURIComponent(pathname.replace(/^\/(?:yazi|blog)\//, '').split('/')[0] || '');
-      return renderIndexHtmlWithSeo(req, res, slug || null);
+      return renderIndexHtmlWithSeo(req, res, { postSlug: slug || null });
+    }
+    if ((pathname.startsWith('/proje/') || pathname.startsWith('/project/')) && isGetOrHead) {
+      const slug = decodeURIComponent(pathname.replace(/^\/(?:proje|project)\//, '').split('/')[0] || '');
+      return renderIndexHtmlWithSeo(req, res, { projectSlug: slug || null });
     }
 
     // Uploaded files (local cache first, Upstash Redis fallback if enabled)
@@ -1389,8 +1428,11 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 404, { error: 'API endpoint bulunamadı.' });
     }
 
-    if (method === 'GET' || method === 'HEAD') {
-      return serveFile(res, PUBLIC_DIR, pathname, 'no-cache');
+    if (isGetOrHead) {
+      let cc = 'no-cache';
+      if (pathname.startsWith('/assets/')) cc = 'public, max-age=604800';
+      else if (pathname.startsWith('/css/') || pathname.startsWith('/js/')) cc = 'public, max-age=300, must-revalidate';
+      return serveFile(res, PUBLIC_DIR, pathname, cc, {}, method);
     }
 
     return sendText(res, 405, 'Desteklenmeyen istek.');
