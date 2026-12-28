@@ -18,10 +18,13 @@ Bu rehberle **hiçbir ücret ödemeden** ve bilgisayarınız kapalıyken bile ç
    - İstediğinde **`ADMIN_PASSWORD`** alanına güçlü bir şifre yazın (kullanıcı adı: `emre`).
    - **Apply** butonuna basın. 1–2 dakika içinde siteniz **`https://emrearas.onrender.com`** adresinde canlıya çıkar!
 
-> **Ücretsiz Plan Notları:**
-> - **Uyku modu:** 15 dakika ziyaretçi gelmezse ücretsiz sunucu uykuya geçer; ilk istek ~30–50 saniyede uyanır.
-> - **Kalıcı veri uyarısı:** Render'ın ücretsiz planında disk geçicidir (sunucu yeniden başlatıldığında veya yeni deploy yapıldığında panelde sonradan yapılan değişiklikler başlangıç verisine döner). Değişikliklerinizi kaybetmemek için portal içi **Yedekleme & Güvenlik → JSON Yedeği İndir / İçe Aktar** kullanabilirsiniz.
-> - İsterseniz bir sonraki adımda ücretsiz bir bulut veritabanı (**Supabase** veya **Upstash Redis**) bağlayarak tüm portal düzenlemelerinizin %100 kalıcı olmasını sağlayabiliriz.
+> **Kalıcı Ücretsiz Veritabanı (Upstash Redis — 60 saniyelik kurulum):**
+> Render'ın ücretsiz planında disk geçicidir; aşağıdaki 3 adımla tüm düzenlemelerinizi, gerçek analitik verilerinizi, mesajları ve yüklenen görselleri/PDF CV'yi **ücretsiz ve %100 kalıcı** hale getirebilirsiniz:
+> 1. [console.upstash.com](https://console.upstash.com) adresinde ücretsiz hesap aç → **Create Database** → **Free** plan seç (bölge: Avrupa/Frankfurt).
+> 2. Açılan ekrandaki **`UPSTASH_REDIS_REST_URL`** ve **`UPSTASH_REDIS_REST_TOKEN`** değerlerini kopyala.
+> 3. Render Dashboard → **`emrearas-6y9q` → Environment** bölümüne bu iki değişkeni ekleyip **Save Changes** de.
+>
+> Doğrulama: Portal → **Yedekleme & Güvenlik** ekranında yeşil **“Bulut Veritabanı Aktif — Upstash Redis”** rozetini göreceksiniz (`GET /api/health` → `"storage": "upstash"`).
 
 ---
 

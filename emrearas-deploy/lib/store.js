@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+import { isCloudEnabled, cloudGetDb, cloudSaveDb } from './cloud.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -1008,18 +1009,42 @@ function ensureDirs() {
   fs.mkdirSync(UPLOADS_DIR, { recursive: true });
 }
 
-export function loadDb() {
+export async function initDb() {
+  ensureDirs();
+  if (isCloudEnabled()) {
+    try {
+      const remote = await cloudGetDb();
+      if (remote && typeof remote === 'object') {
+        const merged = mergeWithDefaults(remote);
+        writeLocalDb(merged);
+        console.log('Bulut veritabanı (Upstash Redis) bağlandı ve mevcut veriler yüklendi.');
+        return merged;
+      }
+      const seed = fs.existsSync(DB_PATH) ? loadDbLocalOnly() : createSeedData();
+      writeLocalDb(seed);
+      await cloudSaveDb(seed);
+      console.log('Bulut veritabanı (Upstash Redis) ilk kez başlatıldı.');
+      return seed;
+    } catch (err) {
+      console.error('[cloud initDb fallback to local]', err.message);
+      return loadDbLocalOnly();
+    }
+  }
+  return loadDbLocalOnly();
+}
+
+function loadDbLocalOnly() {
   ensureDirs();
   if (!fs.existsSync(DB_PATH)) {
     const seed = createSeedData();
-    saveDb(seed);
+    writeLocalDb(seed);
     return seed;
   }
   try {
     const raw = fs.readFileSync(DB_PATH, 'utf8');
     const parsed = JSON.parse(raw);
     const merged = mergeWithDefaults(parsed);
-    saveDb(merged);
+    writeLocalDb(merged);
     return merged;
   } catch {
     const backupPath = `${DB_PATH}.corrupt-${Date.now()}`;
@@ -1029,16 +1054,27 @@ export function loadDb() {
       // Ignore backup error
     }
     const seed = createSeedData();
-    saveDb(seed);
+    writeLocalDb(seed);
     return seed;
   }
 }
 
-export function saveDb(db) {
+export function loadDb() {
+  return loadDbLocalOnly();
+}
+
+function writeLocalDb(db) {
   ensureDirs();
   const tmpPath = `${DB_PATH}.tmp`;
   fs.writeFileSync(tmpPath, JSON.stringify(db, null, 2), 'utf8');
   fs.renameSync(tmpPath, DB_PATH);
+}
+
+export function saveDb(db) {
+  writeLocalDb(db);
+  if (isCloudEnabled()) {
+    cloudSaveDb(db);
+  }
 }
 
 function sanitizeLinks(list, fallback, maxItems = 12) {

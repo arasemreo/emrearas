@@ -2589,8 +2589,19 @@ function renderMessagesAdmin(el) {
 /* ==================== BACKUP & SECURITY ==================== */
 function renderBackupAdmin(el) {
   const user = state.data.user;
+  const isCloud = state.data.storage === 'upstash';
   el.innerHTML = `
     <div class="settings-grid">
+      <div class="panel-card settings-span-2">
+        <div class="panel-card-header">
+          <h3>Bulut Veritabanı &amp; Kalıcılık</h3>
+          <span class="status-badge ${isCloud ? 'active' : 'read'}">${isCloud ? 'Bulut Veritabanı Aktif — Upstash Redis' : 'Yerel Disk Modu'}</span>
+        </div>
+        ${isCloud
+          ? '<p style="color:var(--text-secondary);font-size:0.9rem;">Tüm içerikleriniz, gerçek ziyaretçi istatistikleriniz, gelen mesajlar, randevular, yüklenen görseller ve PDF CV dosyalarınız <strong>Upstash Redis</strong> bulut veritabanında kalıcı olarak saklanıyor. Sunucu uyuyup yeniden başlasa bile hiçbir veri kaybolmaz.</p>'
+          : '<p style="color:var(--text-secondary);font-size:0.9rem;">Şu an yerel dosya (<code>data/db.json</code>) kullanılıyor. Render ücretsiz planda verilerin %100 kalıcı olması için Render Environment ayarlarına ücretsiz <strong>Upstash Redis</strong> bilgilerinizi ekleyin: <code>UPSTASH_REDIS_REST_URL</code> ve <code>UPSTASH_REDIS_REST_TOKEN</code>.</p>'}
+      </div>
+
       <div class="panel-card">
         <div class="panel-card-header"><h3>Portal Giriş Bilgileri</h3></div>
         ${user?.isDefault ? '<div style="margin-bottom:14px;padding:10px 12px;border-radius:10px;background:var(--warning-soft);color:var(--warning);font-size:0.84rem;">Şu an varsayılan şifre (<code>admin123</code>) kullanılıyor. Güvenliğiniz için güncellemenizi öneririz.</div>' : ''}

@@ -7,7 +7,7 @@ import {
   UPLOADS_DIR,
   ALLOWED_MESSAGE_STATUS,
   ALLOWED_BOOKING_STATUS,
-  loadDb,
+  initDb,
   saveDb,
   createSeedData,
   createEmptyAnalytics,
@@ -30,6 +30,14 @@ import {
   exportPublicContent,
   validateImportPayload
 } from './lib/store.js';
+import {
+  isCloudEnabled,
+  flushCloudWrites,
+  cloudSaveMedia,
+  cloudGetMedia,
+  cloudListMedia,
+  cloudDeleteMedia
+} from './lib/cloud.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -81,7 +89,7 @@ const MEDIA_EXT_RE = /\.(png|jpe?g|webp|gif|svg|pdf)$/i;
 const SAFE_FILENAME_RE = /^[a-zA-Z0-9._-]+$/;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-let db = loadDb();
+let db = await initDb();
 const sessions = new Map();
 
 function pruneSessions() {
@@ -256,18 +264,29 @@ function requireAuth(req, res) {
   return session;
 }
 
-function listMediaItems() {
-  const items = [];
+async function listMediaItems() {
+  const byName = new Map();
+
+  if (isCloudEnabled()) {
+    try {
+      const cloudItems = await cloudListMedia();
+      for (const item of cloudItems) {
+        byName.set(item.name, item);
+      }
+    } catch (err) {
+      console.error('[cloudListMedia error]', err.message);
+    }
+  }
+
   if (fs.existsSync(UPLOADS_DIR)) {
     const entries = fs.readdirSync(UPLOADS_DIR);
-    const uploaded = [];
     for (const name of entries) {
-      if (!MEDIA_EXT_RE.test(name)) continue;
+      if (!MEDIA_EXT_RE.test(name) || byName.has(name)) continue;
       const fullPath = path.join(UPLOADS_DIR, name);
       try {
         const stat = fs.statSync(fullPath);
         if (!stat.isFile()) continue;
-        uploaded.push({
+        byName.set(name, {
           name,
           url: `/uploads/${name}`,
           size: stat.size,
@@ -278,9 +297,10 @@ function listMediaItems() {
         // ignore unreadable file
       }
     }
-    uploaded.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-    items.push(...uploaded);
   }
+
+  const uploaded = [...byName.values()].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  const builtin = [];
 
   if (fs.existsSync(ASSETS_DIR)) {
     const entries = fs.readdirSync(ASSETS_DIR).sort();
@@ -290,7 +310,7 @@ function listMediaItems() {
       try {
         const stat = fs.statSync(fullPath);
         if (!stat.isFile()) continue;
-        items.push({
+        builtin.push({
           name,
           url: `/assets/${name}`,
           size: stat.size,
@@ -302,7 +322,7 @@ function listMediaItems() {
       }
     }
   }
-  return items;
+  return [...uploaded, ...builtin];
 }
 
 function getPublicSitePayload() {
@@ -357,8 +377,9 @@ function publicAnalyticsView(analytics) {
   };
 }
 
-function getBootstrapPayload() {
+async function getBootstrapPayload() {
   return {
+    storage: isCloudEnabled() ? 'upstash' : 'local',
     user: {
       username: db.auth.username,
       isDefault: Boolean(db.auth.isDefault),
@@ -378,7 +399,7 @@ function getBootstrapPayload() {
     messages: [...db.messages].sort((a, b) =>
       String(b.createdAt || '').localeCompare(String(a.createdAt || ''))
     ),
-    media: listMediaItems(),
+    media: await listMediaItems(),
     analytics: publicAnalyticsView(db.analytics),
     stats: db.stats
   };
@@ -464,7 +485,8 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 200, {
         ok: true,
         uptime: Math.floor(process.uptime()),
-        version: '2.0.0'
+        version: '2.0.0',
+        storage: isCloudEnabled() ? 'upstash' : 'local'
       });
     }
 
@@ -487,10 +509,37 @@ const server = http.createServer(async (req, res) => {
       return serveFile(res, PUBLIC_DIR, 'index.html', 'no-cache');
     }
 
-    // Uploaded files
+    // Uploaded files (local cache first, Upstash Redis fallback if enabled)
     if (pathname.startsWith('/uploads/') && method === 'GET') {
       const filePart = pathname.slice('/uploads/'.length);
-      return serveFile(res, UPLOADS_DIR, filePart, 'public, max-age=3600');
+      let decoded;
+      try { decoded = decodeURIComponent(filePart); } catch { return sendText(res, 400, 'Geçersiz URL.'); }
+      if (!decoded || decoded.includes('/') || decoded.includes('\\') || decoded.includes('..') || !SAFE_FILENAME_RE.test(decoded)) {
+        return sendText(res, 400, 'Geçersiz dosya adı.');
+      }
+      const localPath = path.resolve(UPLOADS_DIR, decoded);
+      if (fs.existsSync(localPath)) {
+        return serveFile(res, UPLOADS_DIR, decoded, 'public, max-age=3600');
+      }
+      if (isCloudEnabled()) {
+        try {
+          const media = await cloudGetMedia(decoded);
+          if (media && media.buffer) {
+            fs.mkdirSync(UPLOADS_DIR, { recursive: true });
+            fs.writeFileSync(localPath, media.buffer);
+            res.writeHead(200, {
+              'Content-Type': media.contentType,
+              'Content-Length': media.buffer.length,
+              'Cache-Control': 'public, max-age=3600',
+              'X-Content-Type-Options': 'nosniff'
+            });
+            return res.end(media.buffer);
+          }
+        } catch (err) {
+          console.error('[cloudGetMedia error]', err.message);
+        }
+      }
+      return sendText(res, 404, 'Dosya bulunamadı.');
     }
 
     // Public API
@@ -732,7 +781,7 @@ const server = http.createServer(async (req, res) => {
       if (!session) return;
 
       if (pathname === '/api/admin/bootstrap' && method === 'GET') {
-        return sendJson(res, 200, getBootstrapPayload());
+        return sendJson(res, 200, await getBootstrapPayload());
       }
 
       if (pathname === '/api/admin/settings' && method === 'PUT') {
@@ -881,7 +930,7 @@ const server = http.createServer(async (req, res) => {
 
       // Media library
       if (pathname === '/api/admin/media' && method === 'GET') {
-        return sendJson(res, 200, { items: listMediaItems() });
+        return sendJson(res, 200, { items: await listMediaItems() });
       }
       if (pathname.startsWith('/api/admin/media/') && method === 'DELETE') {
         const rawName = pathname.slice('/api/admin/media/'.length);
@@ -893,8 +942,16 @@ const server = http.createServer(async (req, res) => {
         const resolvedUploads = path.resolve(UPLOADS_DIR);
         const target = path.resolve(resolvedUploads, filename);
         if (!target.startsWith(resolvedUploads + path.sep)) return sendJson(res, 403, { error: 'Erişim reddedildi.' });
-        if (!fs.existsSync(target)) return sendJson(res, 404, { error: 'Dosya bulunamadı.' });
-        fs.unlinkSync(target);
+        let existed = false;
+        if (fs.existsSync(target)) {
+          fs.unlinkSync(target);
+          existed = true;
+        }
+        if (isCloudEnabled()) {
+          await cloudDeleteMedia(filename);
+          existed = true;
+        }
+        if (!existed) return sendJson(res, 404, { error: 'Dosya bulunamadı.' });
         return sendJson(res, 200, { deleted: true, name: filename });
       }
 
@@ -914,6 +971,10 @@ const server = http.createServer(async (req, res) => {
         fs.mkdirSync(UPLOADS_DIR, { recursive: true });
         const fileName = `img-${Date.now()}-${crypto.randomBytes(6).toString('hex')}${ext}`;
         fs.writeFileSync(path.join(UPLOADS_DIR, fileName), buffer);
+        const contentType = MIME_TYPES[ext] || mime;
+        if (isCloudEnabled()) {
+          await cloudSaveMedia(fileName, contentType, buffer);
+        }
         return sendJson(res, 201, {
           url: `/uploads/${fileName}`,
           name: fileName,
@@ -940,6 +1001,9 @@ const server = http.createServer(async (req, res) => {
         fs.mkdirSync(UPLOADS_DIR, { recursive: true });
         const fileName = `cv-${Date.now()}-${crypto.randomBytes(6).toString('hex')}.pdf`;
         fs.writeFileSync(path.join(UPLOADS_DIR, fileName), buffer);
+        if (isCloudEnabled()) {
+          await cloudSaveMedia(fileName, 'application/pdf', buffer);
+        }
         return sendJson(res, 201, {
           url: `/uploads/${fileName}`,
           name: fileName,
@@ -963,12 +1027,12 @@ const server = http.createServer(async (req, res) => {
         if (result.error) return sendJson(res, 400, { error: result.error });
         db = result.data;
         saveDb(db);
-        return sendJson(res, 200, getBootstrapPayload());
+        return sendJson(res, 200, await getBootstrapPayload());
       }
       if (pathname === '/api/admin/reset' && method === 'POST') {
         db = createSeedData(db.auth);
         saveDb(db);
-        return sendJson(res, 200, getBootstrapPayload());
+        return sendJson(res, 200, await getBootstrapPayload());
       }
 
       return sendJson(res, 404, { error: 'Admin endpoint bulunamadı.' });
@@ -999,7 +1063,8 @@ server.listen(PORT, HOST, () => {
   console.log(`  CV:     http://${HOST === '0.0.0.0' ? 'localhost' : HOST}:${PORT}/cv`);
 });
 
-function shutdown() {
+async function shutdown() {
+  try { await flushCloudWrites(); } catch { /* ignore */ }
   server.close(() => process.exit(0));
   setTimeout(() => process.exit(0), 2000).unref();
 }
