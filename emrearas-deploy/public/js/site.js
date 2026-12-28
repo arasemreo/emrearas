@@ -1,3 +1,5 @@
+import { initCodeBackdrop, initInteractiveCards, initHeroStudio } from './fx.js';
+
 const params = new URLSearchParams(window.location.search);
 const isPreview = params.get('preview') === '1';
 
@@ -420,6 +422,11 @@ function buildHeroSection(sec, settings) {
             </span>
             ${badgeHtml}
           </div>
+          <div class="hero-role-line">
+            <span class="hero-prompt">&gt;_</span>
+            <span id="hero-role-typer">${escapeHtml(pick(settings.role, settings.en?.role))}</span>
+            <span class="cursor-blink" aria-hidden="true"></span>
+          </div>
           <h1>${escapeHtml(pick(settings.hero?.headline, settings.en?.hero?.headline))}</h1>
           <p class="hero-subtitle">${escapeHtml(pick(settings.hero?.subtitle, settings.en?.hero?.subtitle))}</p>
           <div class="hero-cta">
@@ -430,24 +437,29 @@ function buildHeroSection(sec, settings) {
           <div class="social-row">${socialsHtml}</div>
         </div>
 
-        <aside class="hero-card">
-          <img src="${escapeHtml(avatar)}" alt="${escapeHtml(settings.ownerName || 'Profil')}" class="hero-avatar">
-          <div class="hero-card-name">${escapeHtml(settings.ownerName || '')}</div>
-          <div class="hero-card-role">${escapeHtml(pick(settings.role, settings.en?.role))}</div>
-          ${settings.contact?.location ? `
-            <div class="hero-card-meta">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-                <circle cx="12" cy="10" r="3"></circle>
-              </svg>
-              <span>${escapeHtml(settings.contact.location)}</span>
+        <aside class="hero-studio-card spotlight-card" id="hero-studio-card" aria-label="Canlı kod stüdyosu">
+          <div class="studio-topbar">
+            <div class="studio-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+            <div class="studio-tabs" role="tablist">
+              <button type="button" class="studio-tab active" data-studio-tab="config">emre.config.js</button>
+              <button type="button" class="studio-tab" data-studio-tab="nos">nos.engine.js</button>
+              <button type="button" class="studio-tab" data-studio-tab="term">terminal.sh</button>
             </div>
-          ` : ''}
-          <div class="hero-card-stack">
-            <span class="hero-mini-tag">Node.js</span>
-            <span class="hero-mini-tag">Otomasyon</span>
-            <span class="hero-mini-tag">Full-Stack</span>
-            <span class="hero-mini-tag">UI/UX</span>
+            <button type="button" class="studio-run-btn" id="studio-run-btn">
+              <span>▶</span> ${currentLang === 'en' ? 'Run' : 'Çalıştır'}
+            </button>
+          </div>
+          <div class="studio-code" id="studio-code" role="tabpanel"></div>
+          <div class="studio-term" id="studio-term" hidden></div>
+          <div class="studio-footer">
+            <div class="studio-identity">
+              <img src="${escapeHtml(avatar === '/assets/avatar-default.svg' ? '/assets/logo-ea.png?v=3' : avatar)}" alt="${escapeHtml(settings.ownerName || 'EA')}" class="studio-avatar">
+              <div style="min-width:0;">
+                <div class="studio-name">${escapeHtml(settings.ownerName || 'Emre Aras')}</div>
+                <div class="studio-meta">${escapeHtml(settings.contact?.location || pick(settings.role, settings.en?.role))}</div>
+              </div>
+            </div>
+            <span class="studio-status-pill">${currentLang === 'en' ? 'ONLINE' : 'CANLI'}</span>
           </div>
         </aside>
       </div>
@@ -1491,6 +1503,9 @@ function renderSite() {
   renderNewsletterBand(siteData.settings);
   renderFooter(siteData.settings);
   setupScrollEffects();
+  initCodeBackdrop();
+  initHeroStudio({ lang: currentLang, settings: siteData.settings });
+  initInteractiveCards();
 
   document.getElementById('hero-cv-btn')?.addEventListener('click', () => {
     sendTrack('cv_download', 'cv', 'CV görüntülendi / indirildi');
