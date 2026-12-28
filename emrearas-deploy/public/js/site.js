@@ -315,7 +315,14 @@ function renderHeader(settings) {
   } else {
     monoEl.textContent = mono;
   }
-  document.getElementById('brand-name').textContent = settings.ownerName || 'Emre Aras';
+  const brandNameEl = document.getElementById('brand-name');
+  if (brandNameEl) {
+    const fullName = String(settings.ownerName || 'Emre Aras').trim();
+    const parts = fullName.split(/\s+/).filter(Boolean);
+    const first = parts[0] || 'Emre';
+    const rest = parts.slice(1).join(' ');
+    brandNameEl.innerHTML = `<span class="brand-code-tag">&lt;</span><span class="brand-first">${escapeHtml(first)}</span>${rest ? `<span class="brand-last">${escapeHtml(rest)}</span>` : ''}<span class="brand-code-tag">/&gt;</span>`;
+  }
 
   const navLinks = settings.navLinks || [];
   const linkHtml = navLinks

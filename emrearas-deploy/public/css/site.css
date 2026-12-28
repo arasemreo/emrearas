@@ -46,34 +46,122 @@
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 12px;
+  gap: 13px;
   font-family: var(--font-display);
   font-weight: 700;
   font-size: 1rem;
   letter-spacing: -0.02em;
+  text-decoration: none;
+  flex-shrink: 0;
 }
 
 .brand-mark {
-  width: 38px;
-  height: 38px;
-  border-radius: 11px;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
   display: grid;
   place-items: center;
-  background: #090b14;
+  background: #070910;
   color: var(--accent-contrast);
   font-size: 0.9rem;
   font-weight: 800;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(199, 210, 254, 0.14);
+  border: 1px solid rgba(214, 196, 178, 0.34);
+  box-shadow: 0 0 20px rgba(99, 102, 241, 0.16), 0 4px 14px rgba(0, 0, 0, 0.45);
   overflow: hidden;
   flex-shrink: 0;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.28s ease, box-shadow 0.28s ease;
+}
+
+.brand:hover .brand-mark {
+  transform: scale(1.04);
+  border-color: rgba(214, 196, 178, 0.62);
+  box-shadow: 0 0 26px rgba(99, 102, 241, 0.28), 0 0 12px rgba(214, 196, 178, 0.2), 0 6px 18px rgba(0, 0, 0, 0.5);
 }
 
 .brand-logo-img {
   width: 100%;
   height: 100%;
   display: block;
-  border-radius: inherit;
+  border-radius: 50%;
   object-fit: cover;
+}
+
+.brand-wordmark {
+  display: inline-flex;
+  flex-direction: column;
+  line-height: 1.08;
+  min-width: 0;
+}
+
+.brand-name-row {
+  font-family: var(--font-display);
+  font-size: 1.02rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: var(--text);
+  display: inline-flex;
+  align-items: baseline;
+  gap: 1px;
+  white-space: nowrap;
+}
+
+.brand-code-tag {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--accent);
+  opacity: 0.85;
+  transition: opacity var(--transition), color var(--transition);
+}
+
+.brand:hover .brand-code-tag {
+  opacity: 1;
+}
+
+.brand-first {
+  color: var(--text);
+}
+
+.brand-last {
+  margin-left: 0.26em;
+  background: linear-gradient(115deg, #e7d7c6 0%, #a5b4fc 55%, #38bdf8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.brand-sub {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 0.6rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  color: var(--text-muted);
+  margin-top: 2px;
+  white-space: nowrap;
+}
+
+.brand-sub-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #10b981;
+  flex-shrink: 0;
+  animation: eaPulse 2.4s ease-in-out infinite;
+}
+
+:root[data-theme="light"] .brand-mark {
+  border-color: rgba(100, 82, 62, 0.35);
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.16), 0 0 0 2px rgba(99, 102, 241, 0.1);
+}
+
+:root[data-theme="light"] .brand-last {
+  background: linear-gradient(115deg, #6b5344 0%, #4338ca 58%, #0284c7 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
 }
 
 .nav-links {
@@ -2406,6 +2494,22 @@
 }
 
 @media (max-width: 480px) {
+  .brand {
+    gap: 10px;
+  }
+  .brand-mark {
+    width: 38px;
+    height: 38px;
+  }
+  .brand-name-row {
+    font-size: 0.94rem;
+  }
+  .brand-code-tag {
+    font-size: 0.82rem;
+  }
+  .brand-sub {
+    display: none;
+  }
   .studio-topbar {
     flex-wrap: wrap;
   }
