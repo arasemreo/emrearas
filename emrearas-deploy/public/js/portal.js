@@ -4,6 +4,7 @@ import { renderBookingsAdmin } from './portal-modules/bookings.js';
 import { renderCvAdmin } from './portal-modules/cv.js';
 import { renderI18nAdmin } from './portal-modules/i18n.js';
 import { renderIntegrationsAdmin } from './portal-modules/integrations.js';
+import { renderNewsletterAdmin } from './portal-modules/newsletter.js';
 
 const SECTION_TITLES = {
   dashboard: 'Genel Bakış',
@@ -21,6 +22,7 @@ const SECTION_TITLES = {
   bookings: 'Randevular',
   media: 'Medya Kütüphanesi',
   messages: 'Gelen Mesajlar',
+  newsletter: 'E-Bülten Aboneleri',
   integrations: 'Bildirimler & iPhone Uygulaması',
   backup: 'Yedekleme & Güvenlik'
 };
@@ -372,6 +374,12 @@ function updateUnreadBadge() {
     bkBadge.textContent = String(pendingBk);
     bkBadge.hidden = pendingBk === 0;
   }
+  const subCount = (state.data?.subscribers || []).length;
+  const subBadge = document.getElementById('nav-subscribers-badge');
+  if (subBadge) {
+    subBadge.textContent = String(subCount);
+    subBadge.hidden = subCount === 0;
+  }
 }
 
 function showLoginScreen(showHint = false) {
@@ -425,6 +433,7 @@ function renderSection() {
     case 'bookings': renderBookingsAdmin(container, ctx); break;
     case 'media': renderMediaAdmin(container); break;
     case 'messages': renderMessagesAdmin(container); break;
+    case 'newsletter': renderNewsletterAdmin(container, ctx); break;
     case 'integrations': renderIntegrationsAdmin(container, ctx); break;
     case 'backup': renderBackupAdmin(container); break;
     default: renderDashboard(container);

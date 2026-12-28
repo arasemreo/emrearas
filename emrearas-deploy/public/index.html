@@ -16,6 +16,7 @@
 </head>
 <body>
   <div class="site-shell">
+    <div class="scroll-progress-bar" id="scroll-progress-bar" aria-hidden="true"></div>
     <div class="ambient-glow" aria-hidden="true"></div>
 
     <div class="announcement-bar" id="announcement-bar" hidden>
@@ -67,6 +68,8 @@
         Yükleniyor…
       </div>
     </main>
+
+    <section class="newsletter-band" id="newsletter-band" hidden></section>
 
     <footer class="site-footer">
       <div class="container footer-inner">
@@ -172,6 +175,13 @@
       <a href="/portal" class="btn btn-ghost btn-sm" style="margin-top:20px;">Yönetici Girişi</a>
     </div>
   </div>
+
+  <!-- Back to top button -->
+  <button type="button" class="back-to-top" id="back-to-top" aria-label="Yukarı çık" hidden>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="18 15 12 9 6 15"></polyline>
+    </svg>
+  </button>
 
   <!-- Shown automatically when logged into /portal -->
   <a href="/portal" class="floating-admin-pill" id="floating-admin-pill" hidden>

@@ -483,6 +483,9 @@ async function getBootstrapPayload() {
     messages: [...db.messages].sort((a, b) =>
       String(b.createdAt || '').localeCompare(String(a.createdAt || ''))
     ),
+    subscribers: [...(db.subscribers || [])].sort((a, b) =>
+      String(b.createdAt || '').localeCompare(String(a.createdAt || ''))
+    ),
     media: await listMediaItems(),
     analytics: publicAnalyticsView(db.analytics),
     stats: db.stats
@@ -812,6 +815,51 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 201, { ok: true, id: booking.id, date: booking.date, time: booking.time });
     }
 
+    if (pathname === '/api/public/newsletter' && method === 'POST') {
+      if (db.settings.newsletter?.enabled === false) {
+        return sendJson(res, 400, { error: 'E-bülten aboneliği şu an kapalı.' });
+      }
+      const body = await readJsonBody(req, 16 * 1024);
+      const email = sanitizeString(body.email, 140).toLowerCase();
+      const name = sanitizeString(body.name, 80);
+      if (!email || !EMAIL_RE.test(email)) {
+        return sendJson(res, 400, { error: 'Lütfen geçerli bir e-posta adresi girin.' });
+      }
+      if (!Array.isArray(db.subscribers)) db.subscribers = [];
+      const exists = db.subscribers.some((s) => String(s.email || '').toLowerCase() === email);
+      if (exists) {
+        return sendJson(res, 200, {
+          ok: true,
+          alreadySubscribed: true,
+          message: 'Bu e-posta adresi zaten bülten listesinde kayıtlı.'
+        });
+      }
+      const source = detectReferrer(req.headers.referer, req.headers.host);
+      const sub = {
+        id: generateId('sub'),
+        email,
+        name,
+        source,
+        createdAt: new Date().toISOString()
+      };
+      db.subscribers.unshift(sub);
+      recordAnalyticsEvent(db, {
+        type: 'newsletter',
+        id: sub.id,
+        label: email,
+        device: detectDevice(req.headers['user-agent'])
+      });
+      saveDb(db);
+      if (getNotifyConfig(db.settings).onContact) {
+        sendNotification(db.settings, {
+          eventType: 'newsletter',
+          title: `Yeni Bülten Abonesi — ${email}`,
+          body: `${name ? `Ad: ${name}\n` : ''}Kaynak: ${source}`
+        }).catch(() => {});
+      }
+      return sendJson(res, 201, { ok: true, id: sub.id });
+    }
+
     if (pathname === '/api/public/contact' && method === 'POST') {
       const body = await readJsonBody(req, 64 * 1024);
       const name = sanitizeString(body.name, 100);
@@ -1087,6 +1135,46 @@ const server = http.createServer(async (req, res) => {
           return sendJson(res, 200, { deleted: true, id: removed.id });
         }
         return sendJson(res, 405, { error: 'Desteklenmeyen HTTP metodu.' });
+      }
+
+      // Subscribers management & CSV export
+      if (pathname === '/api/admin/subscribers' && method === 'GET') {
+        const items = [...(db.subscribers || [])].sort((a, b) =>
+          String(b.createdAt || '').localeCompare(String(a.createdAt || ''))
+        );
+        return sendJson(res, 200, { items });
+      }
+      if (pathname === '/api/admin/subscribers/export' && method === 'GET') {
+        const csvCell = (val) => {
+          let s = String(val ?? '');
+          if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
+          return `"${s.replaceAll('"', '""')}"`;
+        };
+        const rows = [['E-posta', 'Ad', 'Kaynak', 'Tarih'].map(csvCell).join(',')];
+        for (const sub of db.subscribers || []) {
+          rows.push([sub.email, sub.name || '', sub.source || 'Doğrudan', sub.createdAt || ''].map(csvCell).join(','));
+        }
+        const csvBuf = Buffer.from(`\uFEFF${rows.join('\r\n')}\r\n`, 'utf8');
+        const dateStamp = new Date().toISOString().slice(0, 10);
+        res.writeHead(200, {
+          'Content-Type': 'text/csv; charset=utf-8',
+          'Content-Length': csvBuf.length,
+          'Content-Disposition': `attachment; filename="emre-aras-aboneler-${dateStamp}.csv"`,
+          'Cache-Control': 'no-store',
+          'X-Content-Type-Options': 'nosniff'
+        });
+        return res.end(csvBuf);
+      }
+      if (pathname.startsWith('/api/admin/subscribers/') && method === 'DELETE') {
+        const rawId = pathname.slice('/api/admin/subscribers/'.length);
+        let id;
+        try { id = decodeURIComponent(rawId); } catch { return sendJson(res, 400, { error: 'Geçersiz abone kimliği.' }); }
+        if (!Array.isArray(db.subscribers)) db.subscribers = [];
+        const idx = db.subscribers.findIndex((s) => s.id === id);
+        if (idx === -1) return sendJson(res, 404, { error: 'Abone bulunamadı.' });
+        const [removed] = db.subscribers.splice(idx, 1);
+        saveDb(db);
+        return sendJson(res, 200, { deleted: true, id: removed.id });
       }
 
       // Messages management

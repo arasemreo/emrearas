@@ -325,6 +325,8 @@ export function recordAnalyticsEvent(db, {
     bucket.bookings += 1;
   } else if (type === 'cv_download') {
     bucket.cvDownloads += 1;
+  } else if (type === 'newsletter') {
+    bucket.subscribers = (Number(bucket.subscribers) || 0) + 1;
   }
 
   db.analytics.recentEvents.unshift({
@@ -792,8 +794,8 @@ export function createSeedData(existingAuth = null) {
         stats: []
       },
       contact: {
-        email: 'merhaba@emrearas.dev',
-        phone: '+90 555 000 00 00',
+        email: '',
+        phone: '',
         location: 'Palandöken, Erzurum',
         cardTitle: 'Doğrudan İletişim',
         cardSubtitle:
@@ -862,6 +864,17 @@ export function createSeedData(existingAuth = null) {
         enabled: false,
         title: 'Kısa Bakım Çalışması',
         message: 'Sitemiz şu an güncelleniyor. Çok yakında tekrar yayındayız.'
+      },
+      newsletter: {
+        enabled: true,
+        eyebrow: 'Güncellemeler',
+        eyebrowEn: 'Newsletter',
+        title: 'Yeni Projelerden Haberdar Ol',
+        titleEn: 'Stay Updated on New Projects',
+        description: 'Yeni yayınladığım projeler, otomasyon araçları ve teknik yazılar doğrudan e-postana gelsin. Spam yok.',
+        descriptionEn: 'Get notified when I launch new projects, automation tools, or technical notes. No spam.',
+        buttonLabel: 'Abone Ol',
+        buttonLabelEn: 'Subscribe'
       },
       seo: {
         title: 'Emre Aras — Ürün Tasarımcısı & Full-Stack Geliştirici',
@@ -1048,6 +1061,7 @@ export function createSeedData(existingAuth = null) {
     testimonials: [],
     bookings: [],
     messages: [],
+    subscribers: [],
     analytics: createEmptyAnalytics(),
     stats: {
       views: 0,
@@ -1436,6 +1450,7 @@ function mergeWithDefaults(data) {
     testimonials: Array.isArray(data?.testimonials) ? data.testimonials : seed.testimonials,
     bookings: Array.isArray(data?.bookings) ? data.bookings : seed.bookings,
     messages: Array.isArray(data?.messages) ? data.messages : seed.messages,
+    subscribers: Array.isArray(data?.subscribers) ? data.subscribers : [],
     analytics: data?.analytics && typeof data.analytics === 'object'
       ? {
           daily: Array.isArray(data.analytics.daily) ? data.analytics.daily : [],
@@ -1601,6 +1616,21 @@ export function sanitizeSettings(input, base) {
       message: src.maintenance?.message !== undefined
         ? sanitizeString(src.maintenance.message, 400)
         : (base.maintenance?.message || 'Sitemiz şu an güncelleniyor. Çok yakında tekrar yayındayız.')
+    },
+    newsletter: {
+      enabled: typeof src.newsletter?.enabled === 'boolean' ? src.newsletter.enabled : (base.newsletter?.enabled ?? true),
+      eyebrow: sanitizeString(src.newsletter?.eyebrow, 60, base.newsletter?.eyebrow || 'Güncellemeler'),
+      eyebrowEn: sanitizeString(src.newsletter?.eyebrowEn, 60, base.newsletter?.eyebrowEn || 'Newsletter'),
+      title: sanitizeString(src.newsletter?.title, 140, base.newsletter?.title || 'Yeni Projelerden Haberdar Ol'),
+      titleEn: sanitizeString(src.newsletter?.titleEn, 140, base.newsletter?.titleEn || 'Stay Updated on New Projects'),
+      description: src.newsletter?.description !== undefined
+        ? sanitizeString(src.newsletter.description, 320)
+        : (base.newsletter?.description || ''),
+      descriptionEn: src.newsletter?.descriptionEn !== undefined
+        ? sanitizeString(src.newsletter.descriptionEn, 320)
+        : (base.newsletter?.descriptionEn || ''),
+      buttonLabel: sanitizeString(src.newsletter?.buttonLabel, 40, base.newsletter?.buttonLabel || 'Abone Ol'),
+      buttonLabelEn: sanitizeString(src.newsletter?.buttonLabelEn, 40, base.newsletter?.buttonLabelEn || 'Subscribe')
     },
     seo: {
       title: sanitizeString(src.seo?.title, 140, base.seo.title),
@@ -1836,6 +1866,7 @@ export function exportPublicContent(db) {
     testimonials: db.testimonials,
     bookings: db.bookings,
     messages: db.messages,
+    subscribers: db.subscribers || [],
     analytics: db.analytics,
     stats: db.stats
   };
@@ -1855,7 +1886,8 @@ export function validateImportPayload(payload, currentDb) {
     'experience',
     'testimonials',
     'bookings',
-    'messages'
+    'messages',
+    'subscribers'
   ].some((k) => payload[k] !== undefined);
   if (!hasAnySection) {
     return { error: 'Yedek dosyasında içe aktarılacak içerik bölümü bulunamadı.' };
@@ -1916,6 +1948,18 @@ export function validateImportPayload(payload, currentDb) {
             createdAt: sanitizeString(m.createdAt, 40) || new Date().toISOString()
           }))
       : currentDb.messages,
+    subscribers: Array.isArray(payload.subscribers)
+      ? payload.subscribers
+          .filter((s) => s && typeof s === 'object' && sanitizeString(s.email, 140))
+          .slice(0, 2000)
+          .map((s) => ({
+            id: sanitizeString(s.id, 60) || generateId('sub'),
+            email: sanitizeString(s.email, 140).toLowerCase(),
+            name: sanitizeString(s.name, 80),
+            source: sanitizeString(s.source, 80, 'Doğrudan'),
+            createdAt: sanitizeString(s.createdAt, 40) || new Date().toISOString()
+          }))
+      : (currentDb.subscribers || []),
     analytics: payload.analytics && typeof payload.analytics === 'object'
       ? {
           daily: Array.isArray(payload.analytics.daily) ? payload.analytics.daily.slice(-90) : currentDb.analytics.daily,

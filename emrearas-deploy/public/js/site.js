@@ -443,9 +443,23 @@ function buildHeroSection(sec, settings) {
               <span>${escapeHtml(settings.contact.location)}</span>
             </div>
           ` : ''}
+          <div class="hero-card-stack">
+            <span class="hero-mini-tag">Node.js</span>
+            <span class="hero-mini-tag">Otomasyon</span>
+            <span class="hero-mini-tag">Full-Stack</span>
+            <span class="hero-mini-tag">UI/UX</span>
+          </div>
         </aside>
       </div>
     </section>
+    <div class="tech-strip" aria-label="Teknoloji ve yetkinlikler">
+      <div class="tech-marquee-track">
+        ${['Node.js', 'JavaScript (ES2024)', 'React 19', 'Express', 'SQLite', 'Upstash Redis', 'HTML5 & CSS3', 'REST API', 'Nöbet Otomasyonu', 'UI/UX Tasarım', 'PWA / iOS', 'Render & GitHub']
+          .concat(['Node.js', 'JavaScript (ES2024)', 'React 19', 'Express', 'SQLite', 'Upstash Redis', 'HTML5 & CSS3', 'REST API', 'Nöbet Otomasyonu', 'UI/UX Tasarım', 'PWA / iOS', 'Render & GitHub'])
+          .map((item) => `<span class="tech-pill">${escapeHtml(item)}</span>`)
+          .join('')}
+      </div>
+    </div>
   `;
 }
 
@@ -1328,6 +1342,120 @@ function renderChromeWidgets(settings) {
   }
 }
 
+function renderNewsletterBand(settings) {
+  const band = document.getElementById('newsletter-band');
+  if (!band) return;
+  const nl = settings.newsletter || {};
+  if (nl.enabled === false) {
+    band.hidden = true;
+    return;
+  }
+  const eyebrow = pick(nl.eyebrow || 'Güncellemeler', nl.eyebrowEn || 'Newsletter');
+  const title = pick(nl.title || 'Yeni Projelerden Haberdar Ol', nl.titleEn || 'Stay Updated on New Projects');
+  const desc = pick(nl.description || '', nl.descriptionEn || '');
+  const btnLbl = pick(nl.buttonLabel || 'Abone Ol', nl.buttonLabelEn || 'Subscribe');
+  const emailPh = currentLang === 'en' ? 'Your email address' : 'E-posta adresiniz';
+  const namePh = currentLang === 'en' ? 'Your name (optional)' : 'Adınız (isteğe bağlı)';
+
+  band.hidden = false;
+  band.innerHTML = `
+    <div class="container">
+      <div class="newsletter-card reveal">
+        <div>
+          <span class="eyebrow" style="margin-bottom:4px;">${escapeHtml(eyebrow)}</span>
+          <h2>${escapeHtml(title)}</h2>
+          ${desc ? `<p>${escapeHtml(desc)}</p>` : ''}
+        </div>
+        <form class="newsletter-form" id="newsletter-form" novalidate>
+          <div class="newsletter-input-row">
+            <input type="text" name="name" placeholder="${escapeHtml(namePh)}" autocomplete="name">
+          </div>
+          <div class="newsletter-input-row">
+            <input type="email" name="email" required placeholder="${escapeHtml(emailPh)}" autocomplete="email">
+            <button type="submit" class="btn btn-primary" id="newsletter-submit">${escapeHtml(btnLbl)}</button>
+          </div>
+          <div id="newsletter-feedback" class="form-feedback" hidden></div>
+        </form>
+      </div>
+    </div>
+  `;
+
+  const form = document.getElementById('newsletter-form');
+  const fb = document.getElementById('newsletter-feedback');
+  const subBtn = document.getElementById('newsletter-submit');
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    fb.hidden = true;
+    subBtn.disabled = true;
+    try {
+      const res = await fetch('/api/public/newsletter', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: form.email.value.trim(),
+          name: form.name.value.trim()
+        })
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        fb.className = 'form-feedback error';
+        fb.textContent = json.error || 'Kayıt başarısız.';
+      } else {
+        fb.className = 'form-feedback success';
+        fb.textContent = json.alreadySubscribed
+          ? (currentLang === 'en' ? 'This email is already subscribed.' : (json.message || 'Zaten kayıtlısınız.'))
+          : (currentLang === 'en' ? 'Thanks! You are subscribed.' : 'Teşekkürler! E-bülten listesine eklendiniz.');
+        if (!json.alreadySubscribed) form.reset();
+      }
+      fb.hidden = false;
+    } catch {
+      fb.className = 'form-feedback error';
+      fb.textContent = currentLang === 'en' ? 'Connection error.' : 'Bağlantı hatası.';
+      fb.hidden = false;
+    } finally {
+      subBtn.disabled = false;
+    }
+  });
+}
+
+let scrollEffectsBound = false;
+function setupScrollEffects() {
+  const bar = document.getElementById('scroll-progress-bar');
+  const topBtn = document.getElementById('back-to-top');
+
+  if (!scrollEffectsBound) {
+    scrollEffectsBound = true;
+    const onScroll = () => {
+      const doc = document.documentElement;
+      const max = Math.max(1, doc.scrollHeight - window.innerHeight);
+      const pct = Math.max(0, Math.min(100, (window.scrollY / max) * 100));
+      if (bar) bar.style.width = `${pct.toFixed(1)}%`;
+      if (topBtn) topBtn.hidden = window.scrollY < 420;
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    topBtn?.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+    onScroll();
+  }
+
+  const targets = document.querySelectorAll('main .section, .newsletter-card');
+  if (!('IntersectionObserver' in window)) {
+    targets.forEach((el) => el.classList.add('is-visible'));
+    return;
+  }
+  const io = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('is-visible');
+        io.unobserve(entry.target);
+      }
+    }
+  }, { threshold: 0.08 });
+  targets.forEach((el) => {
+    el.classList.add('reveal');
+    io.observe(el);
+  });
+}
+
 function renderSite() {
   if (!siteData) return;
   applyThemeAndSeo(siteData.settings);
@@ -1360,7 +1488,9 @@ function renderSite() {
   bindBookingWidget(siteData.settings);
   bindScopeCalculator();
   bindContactForm(siteData.settings);
+  renderNewsletterBand(siteData.settings);
   renderFooter(siteData.settings);
+  setupScrollEffects();
 
   document.getElementById('hero-cv-btn')?.addEventListener('click', () => {
     sendTrack('cv_download', 'cv', 'CV görüntülendi / indirildi');
