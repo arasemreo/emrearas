@@ -347,7 +347,13 @@ function applyPortalTheme() {
     html.style.removeProperty('--accent');
     html.style.removeProperty('--accent-strong');
   }
-  document.getElementById('sidebar-monogram').textContent = s.monogram || 'EA';
+  const monoEl = document.getElementById('sidebar-monogram');
+  const mono = String(s.monogram || 'EA').trim().toUpperCase();
+  if (!mono || mono === 'EA') {
+    monoEl.innerHTML = '<img src="/assets/logo-ea.svg" alt="EA" class="brand-logo-img">';
+  } else {
+    monoEl.textContent = mono;
+  }
   document.getElementById('sidebar-owner').textContent = s.ownerName || 'Emre Aras';
 }
 

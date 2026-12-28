@@ -427,6 +427,11 @@ const server = http.createServer(async (req, res) => {
       });
     }
 
+    // Favicon
+    if (pathname === '/favicon.ico' && (method === 'GET' || method === 'HEAD')) {
+      return serveFile(res, ASSETS_DIR, 'favicon.svg', 'public, max-age=86400');
+    }
+
     // Page routes
     if ((pathname === '/' || pathname === '/index.html') && method === 'GET') {
       return serveFile(res, PUBLIC_DIR, 'index.html', 'no-cache');

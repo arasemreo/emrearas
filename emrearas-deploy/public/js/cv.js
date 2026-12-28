@@ -88,9 +88,12 @@ function render() {
 
   document.getElementById('cv-sheet').innerHTML = `
     <header class="cv-header">
-      <div>
-        <h1 class="cv-name">${esc(s.ownerName)}</h1>
-        <p class="cv-role">${esc(role)}</p>
+      <div class="cv-brand-row">
+        <img src="/assets/logo-ea.svg" alt="EA" class="cv-logo">
+        <div>
+          <h1 class="cv-name">${esc(s.ownerName)}</h1>
+          <p class="cv-role">${esc(role)}</p>
+        </div>
       </div>
       <div class="cv-contact">
         ${s.contact?.email ? `<div>${esc(s.contact.email)}</div>` : ''}

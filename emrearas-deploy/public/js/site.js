@@ -249,7 +249,13 @@ function applyThemeAndSeo(settings) {
 }
 
 function renderHeader(settings) {
-  document.getElementById('brand-monogram').textContent = settings.monogram || 'EA';
+  const monoEl = document.getElementById('brand-monogram');
+  const mono = String(settings.monogram || 'EA').trim().toUpperCase();
+  if (!mono || mono === 'EA') {
+    monoEl.innerHTML = '<img src="/assets/logo-ea.svg" alt="EA" class="brand-logo-img">';
+  } else {
+    monoEl.textContent = mono;
+  }
   document.getElementById('brand-name').textContent = settings.ownerName || 'Emre Aras';
 
   const navLinks = settings.navLinks || [];
