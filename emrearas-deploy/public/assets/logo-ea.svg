@@ -1,38 +1,67 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
   <defs>
-    <linearGradient id="eaLogoBg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#0d1020"/>
-      <stop offset="52%" stop-color="#171b36"/>
-      <stop offset="100%" stop-color="#29245e"/>
+    <linearGradient id="eaSatinBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#090b14"/>
+      <stop offset="52%" stop-color="#121528"/>
+      <stop offset="100%" stop-color="#1b1b3a"/>
     </linearGradient>
-    <radialGradient id="eaLogoGlow" cx="28%" cy="18%" r="72%">
-      <stop offset="0%" stop-color="#818cf8" stop-opacity="0.28"/>
-      <stop offset="100%" stop-color="#818cf8" stop-opacity="0"/>
+    <radialGradient id="eaTopSheen" cx="26%" cy="14%" r="74%">
+      <stop offset="0%" stop-color="#c7d2fe" stop-opacity="0.18"/>
+      <stop offset="55%" stop-color="#6366f1" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#090b14" stop-opacity="0"/>
     </radialGradient>
-    <linearGradient id="eaLogoRim" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#c7d2fe" stop-opacity="0.72"/>
-      <stop offset="48%" stop-color="#6366f1" stop-opacity="0.26"/>
-      <stop offset="100%" stop-color="#a78bfa" stop-opacity="0.64"/>
+    <linearGradient id="eaOuterRim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e0e7ff" stop-opacity="0.62"/>
+      <stop offset="48%" stop-color="#6366f1" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#c7d2fe" stop-opacity="0.46"/>
     </linearGradient>
-    <linearGradient id="eaLogoAccent" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#818cf8"/>
+    <linearGradient id="eaInnerFrame" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e0e7ff" stop-opacity="0.34"/>
+      <stop offset="50%" stop-color="#818cf8" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#e0e7ff" stop-opacity="0.28"/>
+    </linearGradient>
+    <linearGradient id="eaPearl" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#d8e0f5"/>
+    </linearGradient>
+    <linearGradient id="eaIridescent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#a5b4fc"/>
+      <stop offset="55%" stop-color="#e0e7ff"/>
       <stop offset="100%" stop-color="#c4b5fd"/>
     </linearGradient>
   </defs>
-  <rect x="3" y="3" width="122" height="122" rx="32" fill="url(#eaLogoBg)"/>
-  <rect x="3" y="3" width="122" height="122" rx="32" fill="url(#eaLogoGlow)"/>
-  <rect x="3" y="3" width="122" height="122" rx="32" fill="none" stroke="url(#eaLogoRim)" stroke-width="2.2"/>
-  <!-- Architectural E -->
-  <path d="M54 39H31V89H54M31 64H49.5"
-        fill="none" stroke="#f8fafc" stroke-width="6.4"
-        stroke-linecap="square" stroke-linejoin="miter"/>
-  <!-- Elegant minimalist A -->
-  <path d="M66.5 89L82.2 39L98 89"
-        fill="none" stroke="#f8fafc" stroke-width="6.4"
-        stroke-linecap="square" stroke-linejoin="miter"/>
-  <!-- Signature accent bar -->
-  <line x1="72.5" y1="71" x2="91.8" y2="71"
-        stroke="url(#eaLogoAccent)" stroke-width="6" stroke-linecap="square"/>
-  <!-- Subtle refined period dot -->
-  <circle cx="101.5" cy="89" r="3" fill="#a5b4fc"/>
+
+  <!-- Deep obsidian satin squircle -->
+  <rect x="2" y="2" width="124" height="124" rx="31" fill="url(#eaSatinBg)"/>
+  <rect x="2" y="2" width="124" height="124" rx="31" fill="url(#eaTopSheen)"/>
+  <rect x="2" y="2" width="124" height="124" rx="31" fill="none" stroke="url(#eaOuterRim)" stroke-width="1.2"/>
+  <!-- Ultra-fine editorial inner hairline frame -->
+  <rect x="10" y="10" width="108" height="108" rx="24" fill="none" stroke="url(#eaInnerFrame)" stroke-width="0.75"/>
+
+  <!-- Graceful high-contrast E -->
+  <!-- Confident vertical pillar (4.6px) -->
+  <path d="M29.4 36H34V92H29.4Z" fill="url(#eaPearl)"/>
+  <!-- Crisp top bar with micro-serif terminal -->
+  <path d="M26.8 36H53.5V41.5H51.4L49.2 38.6H34V36Z" fill="url(#eaPearl)"/>
+  <!-- Delicate bottom bar with micro-serif terminal -->
+  <path d="M26.8 92H54.2V86.5H52.1L49.8 89.4H34V92Z" fill="url(#eaPearl)"/>
+  <!-- Subtle floating middle bar leading eye toward A -->
+  <path d="M37.5 62.9H50.2L49.4 65.1H37.5Z" fill="url(#eaIridescent)"/>
+  <!-- Subtle hairline left base cap -->
+  <rect x="26.8" y="36" width="3.2" height="1.4" fill="url(#eaPearl)"/>
+  <rect x="26.8" y="90.6" width="3.2" height="1.4" fill="url(#eaPearl)"/>
+
+  <!-- Editorial high-contrast A -->
+  <!-- Thin graceful left upstroke (2.5px) -->
+  <polygon points="62.2,92 64.9,92 81.6,37.8 79.2,37.8" fill="url(#eaPearl)"/>
+  <!-- Confident right downstroke (4.9px) -->
+  <polygon points="79.2,36 82.6,36 101.6,92 96.3,92" fill="url(#eaPearl)"/>
+  <!-- Micro horizontal apex crown for razor precision -->
+  <rect x="78.8" y="36" width="4.2" height="1.8" fill="url(#eaPearl)"/>
+  <!-- Refined micro feet serifs -->
+  <rect x="59.4" y="90.6" width="8.6" height="1.4" fill="url(#eaPearl)"/>
+  <rect x="93.2" y="90.6" width="11.2" height="1.4" fill="url(#eaPearl)"/>
+  <!-- Delicate floating hairline crossbar + center diamond accent -->
+  <line x1="72.5" y1="71.2" x2="89.5" y2="71.2" stroke="url(#eaIridescent)" stroke-width="1.8" stroke-linecap="round"/>
+  <polygon points="81,68.2 83.2,71.2 81,74.2 78.8,71.2" fill="#e0e7ff"/>
 </svg>
