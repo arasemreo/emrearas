@@ -16,6 +16,17 @@
   <link rel="stylesheet" href="/css/site.css">
 </head>
 <body>
+  <!-- Cinematic Atölye Mührü Intro Curtain (once per session) -->
+  <div class="intro-curtain" id="intro-curtain" hidden aria-hidden="true">
+    <div class="intro-inner">
+      <div class="intro-emblem-ring">
+        <img src="/assets/logo-ea.png?v=3" alt="EA" class="intro-logo">
+      </div>
+      <div class="intro-tagline" id="intro-tagline">EMRE ARAS · STUDIO</div>
+      <div class="intro-line"></div>
+    </div>
+  </div>
+
   <div class="site-shell">
     <div class="scroll-progress-bar" id="scroll-progress-bar" aria-hidden="true"></div>
     <canvas id="code-bg-canvas" class="code-bg-canvas" aria-hidden="true"></canvas>
@@ -176,6 +187,33 @@
       <p id="maintenance-message">Sitemiz şu an güncelleniyor. Çok yakında tekrar yayındayız.</p>
       <a href="/portal" class="btn btn-ghost btn-sm" style="margin-top:20px;">Yönetici Girişi</a>
     </div>
+  </div>
+
+  <!-- Smart Site Assistant ("Emre Asistan") -->
+  <button type="button" class="assistant-launcher" id="assistant-launcher" aria-label="Emre Asistan'ı aç" hidden>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+    </svg>
+    <span>Asistan</span>
+  </button>
+
+  <div class="assistant-drawer" id="assistant-drawer" role="dialog" aria-label="Emre Asistan" hidden>
+    <div class="ast-header">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <img src="/assets/logo-ea.png?v=3" alt="EA" style="width:30px;height:30px;border-radius:9px;">
+        <div>
+          <strong id="assistant-title" style="display:block;font-size:0.9rem;">Emre Asistan</strong>
+          <span style="font-size:0.72rem;color:#34d399;">● Çevrimiçi</span>
+        </div>
+      </div>
+      <button type="button" class="ast-close" id="assistant-close" aria-label="Kapat">×</button>
+    </div>
+    <div class="ast-messages" id="assistant-messages"></div>
+    <div class="ast-chips" id="assistant-chips"></div>
+    <form class="ast-form" id="assistant-form">
+      <input type="text" id="assistant-input" placeholder="Bir soru yaz (ör: NOS nedir?)">
+      <button type="submit" aria-label="Gönder">➤</button>
+    </form>
   </div>
 
   <!-- Back to top button -->

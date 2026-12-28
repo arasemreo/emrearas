@@ -1,4 +1,15 @@
 import { initCodeBackdrop, initInteractiveCards, initHeroStudio } from './fx.js';
+import {
+  runIntroCurtain,
+  buildNowSection,
+  buildBeforeAfterSection,
+  bindBeforeAfterSlider,
+  buildMilestonesSection,
+  bindMilestonesTrack,
+  buildGuestbookSection,
+  bindGuestbookForm,
+  initAssistantWidget
+} from './studio-widgets.js';
 
 const params = new URLSearchParams(window.location.search);
 const isPreview = params.get('preview') === '1';
@@ -1479,10 +1490,14 @@ function renderSite() {
     switch (sec.type) {
       case 'hero': return buildHeroSection(sec, siteData.settings);
       case 'projects': return buildProjectsSection(sec);
+      case 'now': return buildNowSection(sec, siteData.settings, currentLang, escapeHtml, pick, sectionHeaderHtml);
+      case 'before_after': return buildBeforeAfterSection(sec, siteData.settings, currentLang, escapeHtml, pick, safeUrl, sectionHeaderHtml);
       case 'blog': return buildBlogSection(sec);
       case 'services': return buildServicesSection(sec, siteData.services || []);
+      case 'milestones': return buildMilestonesSection(sec, siteData.milestones || [], currentLang, escapeHtml, sectionHeaderHtml);
       case 'about': return buildAboutSection(sec, siteData.settings, siteData.skills || [], siteData.experience || []);
       case 'testimonials': return buildTestimonialsSection(sec, siteData.testimonials || []);
+      case 'guestbook': return buildGuestbookSection(sec, siteData.guestbook || [], currentLang, escapeHtml, sectionHeaderHtml);
       case 'booking': return buildBookingSection(sec, siteData.settings);
       case 'contact': return buildContactSection(sec, siteData.settings);
       case 'custom_text': return buildCustomTextSection(sec);
@@ -1498,6 +1513,9 @@ function renderSite() {
   renderProjectsContent(siteData.projects || []);
   renderBlogContent(siteData.posts || []);
   bindBookingWidget(siteData.settings);
+  bindBeforeAfterSlider();
+  bindMilestonesTrack(siteData.milestones || []);
+  bindGuestbookForm(currentLang);
   bindScopeCalculator();
   bindContactForm(siteData.settings);
   renderNewsletterBand(siteData.settings);
@@ -1506,6 +1524,8 @@ function renderSite() {
   initCodeBackdrop();
   initHeroStudio({ lang: currentLang, settings: siteData.settings });
   initInteractiveCards();
+  initAssistantWidget(siteData, currentLang, escapeHtml, pick);
+  runIntroCurtain(siteData.settings, isPreview);
 
   document.getElementById('hero-cv-btn')?.addEventListener('click', () => {
     sendTrack('cv_download', 'cv', 'CV görüntülendi / indirildi');

@@ -5,6 +5,7 @@ import { renderCvAdmin } from './portal-modules/cv.js';
 import { renderI18nAdmin } from './portal-modules/i18n.js';
 import { renderIntegrationsAdmin } from './portal-modules/integrations.js';
 import { renderNewsletterAdmin } from './portal-modules/newsletter.js';
+import { renderStudioAdmin } from './portal-modules/studio.js';
 
 const SECTION_TITLES = {
   dashboard: 'Genel Bakış',
@@ -23,6 +24,7 @@ const SECTION_TITLES = {
   media: 'Medya Kütüphanesi',
   messages: 'Gelen Mesajlar',
   newsletter: 'E-Bülten Aboneleri',
+  studio: 'Stüdyo & Etkileşim',
   integrations: 'Bildirimler & iPhone Uygulaması',
   backup: 'Yedekleme & Güvenlik'
 };
@@ -30,10 +32,14 @@ const SECTION_TITLES = {
 const SECTION_TYPE_LABELS = {
   hero: 'Giriş (Hero)',
   projects: 'Projeler',
+  now: 'Şu An (Canlı Stüdyo)',
+  before_after: 'Önce / Sonra Kaydırıcı',
   services: 'Hizmetler',
   blog: 'Blog Yazıları',
+  milestones: 'Kilometre Taşları',
   about: 'Hakkımda & Yetenekler',
   testimonials: 'Referanslar',
+  guestbook: 'Ziyaretçi Defteri',
   booking: 'Online Randevu Takvimi',
   contact: 'İletişim & Teklif Formu',
   custom_text: 'Özel Metin + Görsel',
@@ -380,6 +386,12 @@ function updateUnreadBadge() {
     subBadge.textContent = String(subCount);
     subBadge.hidden = subCount === 0;
   }
+  const pendingGb = (state.data?.guestbook || []).filter((g) => g.status === 'pending').length;
+  const gbBadge = document.getElementById('nav-guestbook-badge');
+  if (gbBadge) {
+    gbBadge.textContent = String(pendingGb);
+    gbBadge.hidden = pendingGb === 0;
+  }
 }
 
 function showLoginScreen(showHint = false) {
@@ -434,6 +446,7 @@ function renderSection() {
     case 'media': renderMediaAdmin(container); break;
     case 'messages': renderMessagesAdmin(container); break;
     case 'newsletter': renderNewsletterAdmin(container, ctx); break;
+    case 'studio': renderStudioAdmin(container, ctx); break;
     case 'integrations': renderIntegrationsAdmin(container, ctx); break;
     case 'backup': renderBackupAdmin(container); break;
     default: renderDashboard(container);

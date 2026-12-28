@@ -25,6 +25,7 @@ export const ALLOWED_PROJECT_STAGES = new Set(['live', 'in_progress', 'planned']
 export const ALLOWED_POST_STATUS = new Set(['published', 'draft']);
 export const ALLOWED_MESSAGE_STATUS = new Set(['new', 'read', 'replied', 'archived']);
 export const ALLOWED_BOOKING_STATUS = new Set(['pending', 'confirmed', 'cancelled', 'completed']);
+export const ALLOWED_GUESTBOOK_STATUS = new Set(['pending', 'approved', 'rejected']);
 export const ALLOWED_ICONS = new Set([
   'code',
   'palette',
@@ -49,10 +50,14 @@ export const ALLOWED_SOCIAL_PLATFORMS = new Set([
 export const ALLOWED_BUILTIN_SECTION_TYPES = new Set([
   'hero',
   'projects',
+  'now',
+  'before_after',
   'services',
   'blog',
+  'milestones',
   'about',
   'testimonials',
+  'guestbook',
   'booking',
   'contact'
 ]);
@@ -327,6 +332,8 @@ export function recordAnalyticsEvent(db, {
     bucket.cvDownloads += 1;
   } else if (type === 'newsletter') {
     bucket.subscribers = (Number(bucket.subscribers) || 0) + 1;
+  } else if (type === 'guestbook') {
+    bucket.guestbook = (Number(bucket.guestbook) || 0) + 1;
   }
 
   db.analytics.recentEvents.unshift({
@@ -367,6 +374,32 @@ export function createDefaultSections() {
       titleEn: 'Featured Projects',
       description: 'Geliştirdiğim gerçek yazılım, otomasyon ve web projeleri.',
       descriptionEn: 'Real software, automation, and web projects I have built.'
+    },
+    {
+      id: 'sec_now',
+      type: 'now',
+      builtin: true,
+      visible: true,
+      anchor: 'su-an',
+      eyebrow: 'Canlı Stüdyo',
+      eyebrowEn: 'Live Studio',
+      title: 'Şu An Ne Üzerinde Çalışıyorum?',
+      titleEn: 'What I Am Building Now',
+      description: 'Güncel odağım, aktif geliştirilen sistemler ve ilerleme durumları.',
+      descriptionEn: 'Current focus, active systems in progress, and live completion status.'
+    },
+    {
+      id: 'sec_before_after',
+      type: 'before_after',
+      builtin: true,
+      visible: true,
+      anchor: 'fark',
+      eyebrow: 'Önce / Sonra',
+      eyebrowEn: 'Before / After',
+      title: 'Süreç ve Arayüz Farkını Canlı Gör',
+      titleEn: 'Slide to Compare Before & After',
+      description: 'Ortadaki kolu sağa-sola kaydırarak manuel süreçten modern otomasyona geçişi incele.',
+      descriptionEn: 'Drag the handle to compare manual workflows against modern automated systems.'
     },
     {
       id: 'sec_services',
@@ -446,6 +479,19 @@ export function createDefaultSections() {
       descriptionEn: 'Thoughts, guides, and practical notes on design, engineering, and shipping products.'
     },
     {
+      id: 'sec_milestones',
+      type: 'milestones',
+      builtin: true,
+      visible: true,
+      anchor: 'yolculuk',
+      eyebrow: 'Gelişim Hikâyesi',
+      eyebrowEn: 'Journey',
+      title: 'Kilometre Taşları',
+      titleEn: 'Milestones',
+      description: 'Fikirden canlıya uzanan gerçek proje ve üretim adımlarım.',
+      descriptionEn: 'Key moments across the tools and platforms I have designed and shipped.'
+    },
+    {
       id: 'sec_about',
       type: 'about',
       builtin: true,
@@ -470,6 +516,19 @@ export function createDefaultSections() {
       titleEn: 'What Teams Say',
       description: '',
       descriptionEn: ''
+    },
+    {
+      id: 'sec_guestbook',
+      type: 'guestbook',
+      builtin: true,
+      visible: true,
+      anchor: 'ziyaretci-defteri',
+      eyebrow: 'Geri Bildirim Duvarı',
+      eyebrowEn: 'Guestbook',
+      title: 'Ziyaretçi Defteri',
+      titleEn: 'Visitor Guestbook',
+      description: 'Site veya projeler hakkında kısa bir not bırakabilirsin; onaylanan notlar burada yayınlanır.',
+      descriptionEn: 'Leave a quick note about the site or projects; approved notes appear here.'
     },
     {
       id: 'sec_booking',
@@ -878,6 +937,55 @@ export function createSeedData(existingAuth = null) {
         buttonLabel: 'Abone Ol',
         buttonLabelEn: 'Subscribe'
       },
+      intro: {
+        enabled: true,
+        tagline: 'EMRE ARAS · STUDIO'
+      },
+      assistant: {
+        enabled: true,
+        name: 'Emre Asistan',
+        greeting: 'Merhaba! Ben Emre Asistan. Projeler, NOS Nöbet Sistemi, hizmetler veya iletişim hakkında istediğini sorabilirsin.',
+        greetingEn: 'Hi! I am Emre Assistant. Ask me about projects, NOS, services, or getting in touch.',
+        customQa: []
+      },
+      now: {
+        focus: 'NOS Otomasyon Geliştirmeleri & Kişisel Web Stüdyosu',
+        focusEn: 'NOS Automation Refinements & Personal Web Studio',
+        updatedAt: now.toISOString().slice(0, 10),
+        items: [
+          {
+            id: 'now_1',
+            title: 'NOS — Nöbet Oluşturma Sistemi',
+            status: 'Aktif',
+            progress: 85,
+            note: 'Adil dağılım kuralları ve çakışma kontrolleri iyileştiriliyor.'
+          },
+          {
+            id: 'now_2',
+            title: 'Emre Aras Web & Yönetim Portalı',
+            status: 'Aktif',
+            progress: 94,
+            note: 'Etkileşimli deneyim, canlı asistan ve içerik araçları ekleniyor.'
+          },
+          {
+            id: 'now_3',
+            title: 'Aras AI Platform Prototipi',
+            status: 'Sırada',
+            progress: 55,
+            note: 'Müşteri portalı ve yapay zeka destek akışları geliştiriliyor.'
+          }
+        ]
+      },
+      beforeAfter: {
+        beforeLabel: 'Önce · Manuel Süreç',
+        beforeLabelEn: 'Before · Manual Process',
+        afterLabel: 'Sonra · NOS & Modern Sistem',
+        afterLabelEn: 'After · NOS & Modern System',
+        beforeSummary: 'Dağınık tablolar, nöbet çakışmaları, saatler süren elle kontrol ve mobil uyumsuz ekranlar.',
+        afterSummary: '0 çakışma kontrollü otomatik dağıtım, tek tık yönetim portalı ve hızlı modern arayüz.',
+        beforeImage: '',
+        afterImage: ''
+      },
       seo: {
         title: 'Emre Aras — Ürün Tasarımcısı & Full-Stack Geliştirici',
         description:
@@ -1061,6 +1169,37 @@ export function createSeedData(existingAuth = null) {
       }
     ],
     testimonials: [],
+    milestones: [
+      {
+        id: 'ms_1',
+        date: '2025',
+        tag: 'Başlangıç',
+        title: 'NOS Fikri & Kural Tasarımı',
+        description: 'Eczane ve ekip nöbet süreçlerindeki çakışma ve adaletsizlik sorunlarını çözen algoritma yaklaşımı oluşturuldu.'
+      },
+      {
+        id: 'ms_2',
+        date: '2026 · Q1',
+        tag: 'Otomasyon',
+        title: 'NOS — Nöbet Oluşturma Sistemi',
+        description: 'İzin günleri, hafta sonu dengesi ve otomatik çakışma kontrolü içeren çalışan nöbet otomasyon sistemi geliştirildi.'
+      },
+      {
+        id: 'ms_3',
+        date: '2026 · Q2',
+        tag: 'Prototip',
+        title: 'Aras AI Platform Prototipi',
+        description: 'React 19, Express ve SQLite tabanlı müşteri portalı ve yapay zeka destek asistanı prototipi geliştirilmeye başlandı.'
+      },
+      {
+        id: 'ms_4',
+        date: '2026 · Aralık',
+        tag: 'Canlı Yayın',
+        title: 'Emre Aras Portföy & Yönetim Portalı',
+        description: 'Sıfır bağımlılık Node.js CMS, Upstash bulut kalıcılığı, Atölye Mührü logosu ve etkileşimli kodlama stüdyosu canlıya alındı.'
+      }
+    ],
+    guestbook: [],
     bookings: [],
     messages: [],
     subscribers: [],
@@ -1318,7 +1457,7 @@ function mergeSections(rawSections) {
     if (!def.builtin) continue;
     if (!seenBuiltinTypes.has(def.type) && !seenIds.has(def.id)) {
       const contactIdx = result.findIndex((s) => s.builtin && s.type === 'contact');
-      if (contactIdx !== -1 && (def.type === 'booking' || def.type === 'blog')) {
+      if (contactIdx !== -1 && ['now', 'before_after', 'milestones', 'guestbook', 'booking', 'blog'].includes(def.type)) {
         result.splice(contactIdx, 0, def);
       } else {
         result.push(def);
@@ -1450,6 +1589,8 @@ function mergeWithDefaults(data) {
     skills: Array.isArray(data?.skills) ? data.skills : seed.skills,
     experience: Array.isArray(data?.experience) ? data.experience : seed.experience,
     testimonials: Array.isArray(data?.testimonials) ? data.testimonials : seed.testimonials,
+    milestones: Array.isArray(data?.milestones) ? data.milestones : seed.milestones,
+    guestbook: Array.isArray(data?.guestbook) ? data.guestbook : [],
     bookings: Array.isArray(data?.bookings) ? data.bookings : seed.bookings,
     messages: Array.isArray(data?.messages) ? data.messages : seed.messages,
     subscribers: Array.isArray(data?.subscribers) ? data.subscribers : [],
@@ -1634,6 +1775,53 @@ export function sanitizeSettings(input, base) {
       buttonLabel: sanitizeString(src.newsletter?.buttonLabel, 40, base.newsletter?.buttonLabel || 'Abone Ol'),
       buttonLabelEn: sanitizeString(src.newsletter?.buttonLabelEn, 40, base.newsletter?.buttonLabelEn || 'Subscribe')
     },
+    intro: {
+      enabled: typeof src.intro?.enabled === 'boolean' ? src.intro.enabled : (base.intro?.enabled ?? true),
+      tagline: sanitizeString(src.intro?.tagline, 60, base.intro?.tagline || 'EMRE ARAS · STUDIO')
+    },
+    assistant: {
+      enabled: typeof src.assistant?.enabled === 'boolean' ? src.assistant.enabled : (base.assistant?.enabled ?? true),
+      name: sanitizeString(src.assistant?.name, 50, base.assistant?.name || 'Emre Asistan'),
+      greeting: sanitizeString(src.assistant?.greeting, 320, base.assistant?.greeting || ''),
+      greetingEn: sanitizeString(src.assistant?.greetingEn, 320, base.assistant?.greetingEn || ''),
+      customQa: Array.isArray(src.assistant?.customQa)
+        ? src.assistant.customQa.slice(0, 20).map((qa) => {
+            const q = sanitizeString(qa?.question, 160);
+            const a = sanitizeString(qa?.answer, 600);
+            if (!q || !a) return null;
+            return { id: sanitizeString(qa?.id, 60) || generateId('qa'), question: q, answer: a };
+          }).filter(Boolean)
+        : (base.assistant?.customQa || [])
+    },
+    now: {
+      focus: sanitizeString(src.now?.focus, 160, base.now?.focus || ''),
+      focusEn: sanitizeString(src.now?.focusEn, 160, base.now?.focusEn || ''),
+      updatedAt: sanitizeString(src.now?.updatedAt, 30, base.now?.updatedAt || todayKey()),
+      items: Array.isArray(src.now?.items)
+        ? src.now.items.slice(0, 8).map((it) => {
+            const title = sanitizeString(it?.title, 120);
+            if (!title) return null;
+            const prog = Number(it?.progress);
+            return {
+              id: sanitizeString(it?.id, 60) || generateId('now'),
+              title,
+              status: sanitizeString(it?.status, 30, 'Aktif'),
+              progress: Number.isFinite(prog) ? Math.max(0, Math.min(100, Math.round(prog))) : 50,
+              note: sanitizeString(it?.note, 260)
+            };
+          }).filter(Boolean)
+        : (base.now?.items || [])
+    },
+    beforeAfter: {
+      beforeLabel: sanitizeString(src.beforeAfter?.beforeLabel, 80, base.beforeAfter?.beforeLabel || 'Önce'),
+      beforeLabelEn: sanitizeString(src.beforeAfter?.beforeLabelEn, 80, base.beforeAfter?.beforeLabelEn || 'Before'),
+      afterLabel: sanitizeString(src.beforeAfter?.afterLabel, 80, base.beforeAfter?.afterLabel || 'Sonra'),
+      afterLabelEn: sanitizeString(src.beforeAfter?.afterLabelEn, 80, base.beforeAfter?.afterLabelEn || 'After'),
+      beforeSummary: sanitizeString(src.beforeAfter?.beforeSummary, 300, base.beforeAfter?.beforeSummary || ''),
+      afterSummary: sanitizeString(src.beforeAfter?.afterSummary, 300, base.beforeAfter?.afterSummary || ''),
+      beforeImage: src.beforeAfter?.beforeImage !== undefined ? sanitizeUrl(src.beforeAfter.beforeImage) : (base.beforeAfter?.beforeImage || ''),
+      afterImage: src.beforeAfter?.afterImage !== undefined ? sanitizeUrl(src.beforeAfter.afterImage) : (base.beforeAfter?.afterImage || '')
+    },
     seo: {
       title: sanitizeString(src.seo?.title, 140, base.seo.title),
       description: sanitizeString(src.seo?.description, 300, base.seo.description)
@@ -1799,6 +1987,21 @@ export function sanitizeExperience(input, existing = null) {
   };
 }
 
+export function sanitizeMilestone(input, existing = null) {
+  const src = input && typeof input === 'object' ? input : {};
+  const title = sanitizeString(src.title, 120, existing?.title || '');
+  if (!title) return { error: 'Kilometre taşı başlığı zorunludur.' };
+  return {
+    data: {
+      id: existing?.id || generateId('ms'),
+      date: sanitizeString(src.date, 40, existing?.date || String(new Date().getFullYear())),
+      tag: sanitizeString(src.tag, 40, existing?.tag || ''),
+      title,
+      description: sanitizeString(src.description, 800, existing?.description || '')
+    }
+  };
+}
+
 export function sanitizeTestimonial(input, existing = null) {
   const src = input && typeof input === 'object' ? input : {};
   const author = sanitizeString(src.author, 80, existing?.author || '');
@@ -1866,6 +2069,8 @@ export function exportPublicContent(db) {
     skills: db.skills,
     experience: db.experience,
     testimonials: db.testimonials,
+    milestones: db.milestones || [],
+    guestbook: db.guestbook || [],
     bookings: db.bookings,
     messages: db.messages,
     subscribers: db.subscribers || [],
@@ -1887,6 +2092,8 @@ export function validateImportPayload(payload, currentDb) {
     'skills',
     'experience',
     'testimonials',
+    'milestones',
+    'guestbook',
     'bookings',
     'messages',
     'subscribers'
@@ -1917,6 +2124,22 @@ export function validateImportPayload(payload, currentDb) {
     testimonials: Array.isArray(payload.testimonials)
       ? payload.testimonials.map((t) => sanitizeTestimonial(t).data).filter(Boolean).slice(0, 50)
       : currentDb.testimonials,
+    milestones: Array.isArray(payload.milestones)
+      ? payload.milestones.map((m) => sanitizeMilestone(m).data).filter(Boolean).slice(0, 40)
+      : (currentDb.milestones || []),
+    guestbook: Array.isArray(payload.guestbook)
+      ? payload.guestbook
+          .filter((g) => g && typeof g === 'object' && sanitizeString(g.name, 60) && sanitizeString(g.message, 400))
+          .slice(0, 300)
+          .map((g) => ({
+            id: sanitizeString(g.id, 60) || generateId('gst'),
+            name: sanitizeString(g.name, 60),
+            role: sanitizeString(g.role, 60),
+            message: sanitizeString(g.message, 400),
+            status: ALLOWED_GUESTBOOK_STATUS.has(g.status) ? g.status : 'pending',
+            createdAt: sanitizeString(g.createdAt, 40) || new Date().toISOString()
+          }))
+      : (currentDb.guestbook || []),
     bookings: Array.isArray(payload.bookings)
       ? payload.bookings
           .filter((b) => b && typeof b === 'object' && sanitizeString(b.name, 100) && isValidDateKey(b.date) && isValidTimeSlot(b.time))

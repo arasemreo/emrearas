@@ -7,6 +7,7 @@ import {
   UPLOADS_DIR,
   ALLOWED_MESSAGE_STATUS,
   ALLOWED_BOOKING_STATUS,
+  ALLOWED_GUESTBOOK_STATUS,
   initDb,
   saveDb,
   createSeedData,
@@ -23,6 +24,7 @@ import {
   sanitizeService,
   sanitizeSkill,
   sanitizeExperience,
+  sanitizeMilestone,
   sanitizeTestimonial,
   isValidDateKey,
   isValidTimeSlot,
@@ -85,6 +87,7 @@ const REORDERABLE_COLLECTIONS = new Set([
   'posts',
   'skills',
   'experience',
+  'milestones',
   'testimonials'
 ]);
 
@@ -338,7 +341,9 @@ function getPublicSitePayload() {
     posts: db.posts.filter((p) => p.status === 'published'),
     skills: db.skills,
     experience: db.experience,
-    testimonials: db.testimonials
+    milestones: db.milestones || [],
+    testimonials: db.testimonials,
+    guestbook: (db.guestbook || []).filter((g) => g.status === 'approved')
   };
 }
 
@@ -476,7 +481,11 @@ async function getBootstrapPayload() {
     posts: db.posts,
     skills: db.skills,
     experience: db.experience,
+    milestones: db.milestones || [],
     testimonials: db.testimonials,
+    guestbook: [...(db.guestbook || [])].sort((a, b) =>
+      String(b.createdAt || '').localeCompare(String(a.createdAt || ''))
+    ),
     bookings: [...db.bookings].sort((a, b) =>
       String(`${a.date} ${a.time}`).localeCompare(String(`${b.date} ${b.time}`))
     ),
@@ -860,6 +869,44 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 201, { ok: true, id: sub.id });
     }
 
+    if (pathname === '/api/public/guestbook' && method === 'POST') {
+      const body = await readJsonBody(req, 16 * 1024);
+      // Silent honeypot protection against bots
+      if (body.website && String(body.website).trim()) {
+        return sendJson(res, 201, { ok: true, pending: true });
+      }
+      const name = sanitizeString(body.name, 60);
+      const role = sanitizeString(body.role, 60);
+      const message = sanitizeString(body.message, 400);
+      if (!name || name.length < 2) return sendJson(res, 400, { error: 'Lütfen adınızı girin.' });
+      if (!message || message.length < 5) return sendJson(res, 400, { error: 'Notunuz en az 5 karakter olmalıdır.' });
+      if (!Array.isArray(db.guestbook)) db.guestbook = [];
+      const entry = {
+        id: generateId('gst'),
+        name,
+        role,
+        message,
+        status: 'pending',
+        createdAt: new Date().toISOString()
+      };
+      db.guestbook.unshift(entry);
+      recordAnalyticsEvent(db, {
+        type: 'guestbook',
+        id: entry.id,
+        label: name,
+        device: detectDevice(req.headers['user-agent'])
+      });
+      saveDb(db);
+      if (getNotifyConfig(db.settings).onContact) {
+        sendNotification(db.settings, {
+          eventType: 'guestbook',
+          title: `Yeni Ziyaretçi Defteri Notu — ${name}`,
+          body: `${role ? `Unvan: ${role}\n` : ''}${message}\n\nOnaylamak için Portal → Stüdyo & Etkileşim`
+        }).catch(() => {});
+      }
+      return sendJson(res, 201, { ok: true, id: entry.id, pending: true });
+    }
+
     if (pathname === '/api/public/contact' && method === 'POST') {
       const body = await readJsonBody(req, 64 * 1024);
       const name = sanitizeString(body.name, 100);
@@ -1102,6 +1149,7 @@ const server = http.createServer(async (req, res) => {
         { collectionKey: 'posts', baseRoute: '/api/admin/posts', sanitizer: sanitizePost },
         { collectionKey: 'skills', baseRoute: '/api/admin/skills', sanitizer: sanitizeSkill },
         { collectionKey: 'experience', baseRoute: '/api/admin/experience', sanitizer: sanitizeExperience },
+        { collectionKey: 'milestones', baseRoute: '/api/admin/milestones', sanitizer: sanitizeMilestone },
         { collectionKey: 'testimonials', baseRoute: '/api/admin/testimonials', sanitizer: sanitizeTestimonial }
       ];
       for (const cfg of crudConfigs) {
@@ -1131,6 +1179,30 @@ const server = http.createServer(async (req, res) => {
         }
         if (method === 'DELETE') {
           const [removed] = db.bookings.splice(idx, 1);
+          saveDb(db);
+          return sendJson(res, 200, { deleted: true, id: removed.id });
+        }
+        return sendJson(res, 405, { error: 'Desteklenmeyen HTTP metodu.' });
+      }
+
+      // Guestbook moderation
+      if (pathname.startsWith('/api/admin/guestbook/')) {
+        const rawId = pathname.slice('/api/admin/guestbook/'.length);
+        let id;
+        try { id = decodeURIComponent(rawId); } catch { return sendJson(res, 400, { error: 'Geçersiz kayıt kimliği.' }); }
+        if (!Array.isArray(db.guestbook)) db.guestbook = [];
+        const idx = db.guestbook.findIndex((g) => g.id === id);
+        if (idx === -1) return sendJson(res, 404, { error: 'Ziyaretçi notu bulunamadı.' });
+        if (method === 'PUT') {
+          const body = await readJsonBody(req, 16 * 1024);
+          if (body.status !== undefined && ALLOWED_GUESTBOOK_STATUS.has(body.status)) {
+            db.guestbook[idx].status = body.status;
+          }
+          saveDb(db);
+          return sendJson(res, 200, db.guestbook[idx]);
+        }
+        if (method === 'DELETE') {
+          const [removed] = db.guestbook.splice(idx, 1);
           saveDb(db);
           return sendJson(res, 200, { deleted: true, id: removed.id });
         }
