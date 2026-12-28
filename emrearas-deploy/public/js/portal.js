@@ -354,7 +354,7 @@ function applyPortalTheme() {
   const monoEl = document.getElementById('sidebar-monogram');
   const mono = String(s.monogram || 'EA').trim().toUpperCase();
   if (!mono || mono === 'EA') {
-    monoEl.innerHTML = '<img src="/assets/logo-ea.svg" alt="EA" class="brand-logo-img">';
+    monoEl.innerHTML = '<img src="/assets/logo-ea.png?v=3" alt="EA" class="brand-logo-img">';
   } else {
     monoEl.textContent = mono;
   }

@@ -89,7 +89,7 @@ function render() {
   document.getElementById('cv-sheet').innerHTML = `
     <header class="cv-header">
       <div class="cv-brand-row">
-        <img src="/assets/logo-ea.svg" alt="EA" class="cv-logo">
+        <img src="/assets/logo-ea.png?v=3" alt="EA" class="cv-logo">
         <div>
           <h1 class="cv-name">${esc(s.ownerName)}</h1>
           <p class="cv-role">${esc(role)}</p>

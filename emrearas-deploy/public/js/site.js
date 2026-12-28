@@ -298,7 +298,7 @@ function renderHeader(settings) {
   const monoEl = document.getElementById('brand-monogram');
   const mono = String(settings.monogram || 'EA').trim().toUpperCase();
   if (!mono || mono === 'EA') {
-    monoEl.innerHTML = '<img src="/assets/logo-ea.svg" alt="EA" class="brand-logo-img">';
+    monoEl.innerHTML = '<img src="/assets/logo-ea.png?v=3" alt="EA" class="brand-logo-img">';
   } else {
     monoEl.textContent = mono;
   }

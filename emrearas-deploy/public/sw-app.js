@@ -1,10 +1,11 @@
-const CACHE_NAME = 'emre-portal-app-v1';
+const CACHE_NAME = 'emre-portal-app-v2';
 const SHELL_ASSETS = [
   '/app',
   '/css/tokens.css',
   '/css/app.css',
   '/js/app.js',
-  '/assets/logo-ea.svg',
+  '/assets/logo-ea.png',
+  '/assets/favicon.png',
   '/assets/icon-192.png',
   '/assets/apple-touch-icon.png'
 ];
