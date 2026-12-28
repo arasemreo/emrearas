@@ -167,6 +167,7 @@ export function buildSeoMetaAndJsonLd({ db, origin, post = null, project = null,
     pageUrl = `${origin}/cv`;
   }
 
+  const googleVer = String(seo.googleVerification || '').trim() || 'Hg3wlmztZR-CMVxNHbmPGpMNEevXFvlbZlKgNtqRGUg';
   const metaTags = [
     `<title>${escapeHtml(title)}</title>`,
     `<meta name="description" content="${escapeHtml(description)}">`,
@@ -177,7 +178,7 @@ export function buildSeoMetaAndJsonLd({ db, origin, post = null, project = null,
     `<link rel="alternate" hreflang="tr" href="${escapeHtml(pageUrl)}">`,
     `<link rel="alternate" hreflang="x-default" href="${escapeHtml(pageUrl)}">`,
     `<link rel="alternate" type="application/rss+xml" title="${escapeHtml(`${ownerName} — Yazılım Blogu`)}" href="${escapeHtml(`${origin}/rss.xml`)}">`,
-    ...(seo.googleVerification ? [`<meta name="google-site-verification" content="${escapeHtml(seo.googleVerification)}">`] : []),
+    ...(googleVer ? [`<meta name="google-site-verification" content="${escapeHtml(googleVer)}">`] : []),
     ...(seo.bingVerification ? [`<meta name="msvalidate.01" content="${escapeHtml(seo.bingVerification)}">`] : []),
     ...(seo.yandexVerification ? [`<meta name="yandex-verification" content="${escapeHtml(seo.yandexVerification)}">`] : []),
     `<meta property="og:type" content="${ogType}">`,

@@ -1075,7 +1075,7 @@ export function createSeedData(existingAuth = null) {
           'Full-Stack yazılım geliştirici Emre Aras: Node.js & React web uygulamaları, özel yönetim portalları (CMS), NOS nöbet otomasyon sistemi ve modern arayüz tasarımı.',
         keywords:
           'yazılım geliştirici, full-stack developer, web yazılım, Node.js geliştirici, React, otomasyon yazılımı, nöbet oluşturma sistemi, özel yönetim paneli, Emre Aras, Erzurum yazılım',
-        googleVerification: '',
+        googleVerification: 'Hg3wlmztZR-CMVxNHbmPGpMNEevXFvlbZlKgNtqRGUg',
         bingVerification: '',
         yandexVerification: ''
       },
