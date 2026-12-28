@@ -38,7 +38,9 @@ const ASSETS_DIR = path.resolve(path.join(PUBLIC_DIR, 'assets'));
 const HOST = process.env.HOST || (process.env.PORT ? '0.0.0.0' : '127.0.0.1');
 const PORT = Number(process.env.PORT || 3000);
 const SESSION_COOKIE = 'portal_session';
+const VISITOR_COOKIE = 'ea_vid';
 const SESSION_TTL_MS = 24 * 60 * 60 * 1000;
+const VISITOR_TTL_S = 30 * 24 * 60 * 60;
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -316,6 +318,45 @@ function getPublicSitePayload() {
   };
 }
 
+function detectReferrer(refererHeader, hostHeader) {
+  if (!refererHeader || typeof refererHeader !== 'string') return 'Doğrudan';
+  try {
+    const parsed = new URL(refererHeader);
+    const refHost = parsed.hostname.toLowerCase().replace(/^www\./, '');
+    const curHost = String(hostHeader || '').split(':')[0].toLowerCase().replace(/^www\./, '');
+    if (!refHost || refHost === curHost) return 'Doğrudan';
+    return refHost;
+  } catch {
+    return 'Doğrudan';
+  }
+}
+
+function getOrCreateVisitorHash(req, res) {
+  const cookies = parseCookies(req);
+  let vid = cookies[VISITOR_COOKIE];
+  if (!vid || typeof vid !== 'string' || vid.length < 8) {
+    vid = crypto.randomBytes(16).toString('hex');
+    const secure = isSecureRequest(req) ? '; Secure' : '';
+    res.setHeader(
+      'Set-Cookie',
+      `${VISITOR_COOKIE}=${encodeURIComponent(vid)}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${VISITOR_TTL_S}${secure}`
+    );
+  }
+  return crypto.createHash('sha256').update(vid).digest('hex').slice(0, 16);
+}
+
+function publicAnalyticsView(analytics) {
+  const a = analytics || {};
+  return {
+    daily: Array.isArray(a.daily) ? a.daily : [],
+    projectClicks: a.projectClicks || {},
+    postViews: a.postViews || {},
+    devices: a.devices || { desktop: 0, mobile: 0, tablet: 0 },
+    referrers: a.referrers || {},
+    recentEvents: Array.isArray(a.recentEvents) ? a.recentEvents : []
+  };
+}
+
 function getBootstrapPayload() {
   return {
     user: {
@@ -338,7 +379,7 @@ function getBootstrapPayload() {
       String(b.createdAt || '').localeCompare(String(a.createdAt || ''))
     ),
     media: listMediaItems(),
-    analytics: db.analytics,
+    analytics: publicAnalyticsView(db.analytics),
     stats: db.stats
   };
 }
@@ -457,10 +498,14 @@ const server = http.createServer(async (req, res) => {
       const isPreview = url.searchParams.get('preview') === '1';
       const shouldTrack = url.searchParams.get('track') === '1' && !isPreview;
       if (shouldTrack) {
+        const visitorHash = getOrCreateVisitorHash(req, res);
+        const referrer = detectReferrer(req.headers.referer, req.headers.host);
         recordAnalyticsEvent(db, {
           type: 'view',
           label: 'Ana sayfa ziyareti',
-          device: detectDevice(req.headers['user-agent'])
+          device: detectDevice(req.headers['user-agent']),
+          visitorHash,
+          referrer
         });
         saveDb(db);
       }
@@ -716,13 +761,14 @@ const server = http.createServer(async (req, res) => {
 
       // Analytics endpoints
       if (pathname === '/api/admin/analytics' && method === 'GET') {
-        return sendJson(res, 200, { analytics: db.analytics, stats: db.stats });
+        return sendJson(res, 200, { analytics: publicAnalyticsView(db.analytics), stats: db.stats });
       }
       if (pathname === '/api/admin/analytics/reset' && method === 'POST') {
         db.analytics = createEmptyAnalytics();
-        db.stats.views = 0;
+        db.stats = { views: 0, uniqueVisitors: 0 };
+        for (const p of db.posts) p.views = 0;
         saveDb(db);
-        return sendJson(res, 200, { analytics: db.analytics, stats: db.stats });
+        return sendJson(res, 200, { analytics: publicAnalyticsView(db.analytics), stats: db.stats });
       }
 
       // Sections management

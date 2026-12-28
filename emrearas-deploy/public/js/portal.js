@@ -1,4 +1,4 @@
-import { renderAnalytics } from './portal-modules/analytics.js';
+import { renderAnalytics, buildDateSeries } from './portal-modules/analytics.js';
 import { renderBlogAdmin } from './portal-modules/blog.js';
 import { renderBookingsAdmin } from './portal-modules/bookings.js';
 import { renderCvAdmin } from './portal-modules/cv.js';
@@ -444,7 +444,7 @@ function renderDashboard(el) {
       <div class="kpi-card">
         <div class="kpi-label">Toplam Ziyaret</div>
         <div class="kpi-value">${Number(d.stats?.views) || 0}</div>
-        <div class="kpi-sub">Site görüntülenme sayısı</div>
+        <div class="kpi-sub">Tekil ziyaretçi: ${Number(d.stats?.uniqueVisitors) || 0}</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">Sayfa Bölümleri</div>
@@ -473,20 +473,21 @@ function renderDashboard(el) {
     </div>
 
     ${(() => {
-      const last7 = (d.analytics?.daily || []).slice(-7);
-      if (!last7.length) return '';
-      const mx = Math.max(1, ...last7.map((x) => Number(x.views) || 0));
+      const last7 = buildDateSeries(d.analytics?.daily || [], 7);
+      const sum7 = last7.reduce((acc, x) => acc + x.views, 0);
+      const mx = Math.max(1, ...last7.map((x) => x.views));
       return `
         <div class="panel-card" style="margin-bottom:20px;">
           <div class="panel-card-header">
             <h3>Son 7 Günlük Ziyaret Özeti</h3>
             <button type="button" class="btn btn-secondary btn-sm" data-qa="open-analytics">Detaylı Analitik →</button>
           </div>
-          <div style="display:grid;grid-template-columns:repeat(${last7.length},1fr);gap:10px;align-items:end;height:96px;padding-top:8px;">
+          ${sum7 === 0 ? '<div style="color:var(--text-muted);font-size:0.84rem;margin-bottom:8px;">Henüz gerçek ziyaret kaydı yok — site ziyaret edildikçe canlı güncellenir.</div>' : ''}
+          <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:10px;align-items:end;height:96px;padding-top:8px;">
             ${last7.map((day) => `
               <div style="display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end;">
-                <span style="font-size:0.72rem;color:var(--text-muted);">${Number(day.views) || 0}</span>
-                <div style="width:100%;max-width:44px;border-radius:8px 8px 4px 4px;background:linear-gradient(180deg,var(--accent),var(--accent-strong));height:${Math.max(8, Math.round(((Number(day.views) || 0) / mx) * 58))}px;"></div>
+                <span style="font-size:0.72rem;color:var(--text-muted);">${day.views}</span>
+                <div style="width:100%;max-width:44px;border-radius:8px 8px 4px 4px;background:${day.views === 0 ? 'var(--bg-hover)' : 'linear-gradient(180deg,var(--accent),var(--accent-strong))'};height:${day.views === 0 ? 6 : Math.max(10, Math.round((day.views / mx) * 58))}px;"></div>
                 <span style="font-size:0.7rem;color:var(--text-muted);">${escapeHtml(String(day.date || '').slice(5))}</span>
               </div>
             `).join('')}

@@ -220,58 +220,30 @@ export function createEmptyAnalytics() {
     projectClicks: {},
     postViews: {},
     devices: { desktop: 0, mobile: 0, tablet: 0 },
+    referrers: {},
+    visitorHashes: {},
+    knownVisitors: [],
     recentEvents: []
   };
 }
 
 export function createSeedAnalytics() {
-  const now = new Date();
-  const daily = [];
-  const viewCurve = [14, 19, 16, 24, 28, 22, 18, 27, 32, 29, 35, 31, 38, 42];
-  for (let i = 13; i >= 0; i--) {
-    const d = new Date(now.getTime() - i * 86400000);
-    const key = d.toISOString().slice(0, 10);
-    const v = viewCurve[13 - i];
-    daily.push({
-      date: key,
-      views: v,
-      projectClicks: Math.max(2, Math.round(v * 0.32)),
-      postReads: Math.max(1, Math.round(v * 0.24)),
-      contacts: i % 5 === 0 ? 1 : 0,
-      bookings: i % 6 === 1 ? 1 : 0,
-      cvDownloads: i % 3 === 0 ? 1 : 0
-    });
-  }
-  return {
-    daily,
-    projectClicks: {
-      prj_kuzey_analitik: 41,
-      prj_mavi_rota: 29,
-      prj_luma_kahve: 22,
-      prj_atlas_egitim: 17
-    },
-    postViews: {
-      post_tasarim_sistemi: 54,
-      post_performans_rehberi: 38,
-      post_freelance_surec: 29
-    },
-    devices: {
-      desktop: 214,
-      mobile: 128,
-      tablet: 23
-    },
-    recentEvents: [
-      { type: 'view', label: 'Ana sayfa ziyareti', device: 'desktop', at: new Date(now.getTime() - 12 * 60000).toISOString() },
-      { type: 'project_click', label: 'Kuzey Analitik Paneli', device: 'desktop', at: new Date(now.getTime() - 45 * 60000).toISOString() },
-      { type: 'post_read', label: 'Tasarım Sistemi Kurarken 5 Kritik İlke', device: 'mobile', at: new Date(now.getTime() - 2 * 3600000).toISOString() },
-      { type: 'cv_download', label: 'CV görüntülendi / indirildi', device: 'desktop', at: new Date(now.getTime() - 5 * 3600000).toISOString() }
-    ]
-  };
+  return createEmptyAnalytics();
 }
 
-export function recordAnalyticsEvent(db, { type, id = '', label = '', device = 'desktop' }) {
+export function recordAnalyticsEvent(db, {
+  type,
+  id = '',
+  label = '',
+  device = 'desktop',
+  visitorHash = '',
+  referrer = 'Doğrudan'
+}) {
   if (!db.analytics || typeof db.analytics !== 'object') {
     db.analytics = createEmptyAnalytics();
+  }
+  if (!db.stats || typeof db.stats !== 'object') {
+    db.stats = { views: 0, uniqueVisitors: 0 };
   }
   const key = todayKey();
   if (!Array.isArray(db.analytics.daily)) db.analytics.daily = [];
@@ -280,6 +252,7 @@ export function recordAnalyticsEvent(db, { type, id = '', label = '', device = '
     bucket = {
       date: key,
       views: 0,
+      uniqueVisitors: 0,
       projectClicks: 0,
       postReads: 0,
       contacts: 0,
@@ -296,6 +269,11 @@ export function recordAnalyticsEvent(db, { type, id = '', label = '', device = '
   if (!db.analytics.devices) db.analytics.devices = { desktop: 0, mobile: 0, tablet: 0 };
   if (!db.analytics.projectClicks) db.analytics.projectClicks = {};
   if (!db.analytics.postViews) db.analytics.postViews = {};
+  if (!db.analytics.referrers) db.analytics.referrers = {};
+  if (!db.analytics.visitorHashes || typeof db.analytics.visitorHashes !== 'object') {
+    db.analytics.visitorHashes = {};
+  }
+  if (!Array.isArray(db.analytics.knownVisitors)) db.analytics.knownVisitors = [];
   if (!Array.isArray(db.analytics.recentEvents)) db.analytics.recentEvents = [];
 
   const dev = device === 'mobile' || device === 'tablet' ? device : 'desktop';
@@ -304,6 +282,35 @@ export function recordAnalyticsEvent(db, { type, id = '', label = '', device = '
     bucket.views += 1;
     db.analytics.devices[dev] = (Number(db.analytics.devices[dev]) || 0) + 1;
     db.stats.views = (Number(db.stats.views) || 0) + 1;
+
+    const cleanRef = sanitizeString(referrer, 80, 'Doğrudan') || 'Doğrudan';
+    db.analytics.referrers[cleanRef] = (Number(db.analytics.referrers[cleanRef]) || 0) + 1;
+
+    if (visitorHash) {
+      if (!Array.isArray(db.analytics.visitorHashes[key])) {
+        db.analytics.visitorHashes[key] = [];
+      }
+      if (!db.analytics.visitorHashes[key].includes(visitorHash)) {
+        db.analytics.visitorHashes[key].push(visitorHash);
+        if (db.analytics.visitorHashes[key].length > 5000) {
+          db.analytics.visitorHashes[key] = db.analytics.visitorHashes[key].slice(-5000);
+        }
+        bucket.uniqueVisitors = (Number(bucket.uniqueVisitors) || 0) + 1;
+      }
+      if (!db.analytics.knownVisitors.includes(visitorHash)) {
+        db.analytics.knownVisitors.push(visitorHash);
+        if (db.analytics.knownVisitors.length > 10000) {
+          db.analytics.knownVisitors = db.analytics.knownVisitors.slice(-10000);
+        }
+        db.stats.uniqueVisitors = (Number(db.stats.uniqueVisitors) || 0) + 1;
+      }
+      // Keep only last 30 days of daily visitor hash buckets
+      const hashKeys = Object.keys(db.analytics.visitorHashes).sort();
+      while (hashKeys.length > 30) {
+        const oldest = hashKeys.shift();
+        delete db.analytics.visitorHashes[oldest];
+      }
+    }
   } else if (type === 'project_click') {
     bucket.projectClicks += 1;
     if (id) db.analytics.projectClicks[id] = (Number(db.analytics.projectClicks[id]) || 0) + 1;
@@ -483,7 +490,7 @@ Instead of shipping 80 components on day one, polish the 8–10 core primitives 
       readingTime: 3,
       status: 'published',
       featured: true,
-      views: 54,
+      views: 0,
       publishedAt: isoAgo(6),
       createdAt: isoAgo(6),
       updatedAt: isoAgo(6)
@@ -525,7 +532,7 @@ Clean loading states and snappy micro-transitions make applications feel instant
       readingTime: 2,
       status: 'published',
       featured: false,
-      views: 38,
+      views: 0,
       publishedAt: isoAgo(18),
       createdAt: isoAgo(18),
       updatedAt: isoAgo(18)
@@ -567,7 +574,7 @@ Responsive implementation, CMS setup, and performance checks bring the product l
       readingTime: 2,
       status: 'published',
       featured: false,
-      views: 29,
+      views: 0,
       publishedAt: isoAgo(30),
       createdAt: isoAgo(30),
       updatedAt: isoAgo(30)
@@ -576,40 +583,7 @@ Responsive implementation, CMS setup, and performance checks bring the product l
 }
 
 export function createSeedBookings() {
-  const now = new Date();
-  const nextWeekday = (offsetDays) => {
-    const d = new Date(now.getTime() + offsetDays * 86400000);
-    while (d.getDay() === 0 || d.getDay() === 6) {
-      d.setDate(d.getDate() + 1);
-    }
-    return d.toISOString().slice(0, 10);
-  };
-  return [
-    {
-      id: 'bkg_demo_1',
-      name: 'Burak Özkan',
-      email: 'burak@novayazilim.com',
-      meetingType: 'Ücretsiz Ön Görüşme (30 dk)',
-      date: nextWeekday(2),
-      time: '14:00',
-      notes: 'Yeni SaaS ürünümüzün arayüz tasarımı ve frontend mimarisi üzerine konuşmak isteriz.',
-      status: 'pending',
-      adminNote: '',
-      createdAt: new Date(now.getTime() - 4 * 3600000).toISOString()
-    },
-    {
-      id: 'bkg_demo_2',
-      name: 'Seda Karaca',
-      email: 'seda@studioornek.com',
-      meetingType: 'Proje Keşif Toplantısı (45 dk)',
-      date: nextWeekday(4),
-      time: '11:30',
-      notes: 'Marka yenileme ve portföy sitesi kapsamını netleştirelim.',
-      status: 'confirmed',
-      adminNote: 'Google Meet daveti takvime eklendi.',
-      createdAt: new Date(now.getTime() - 26 * 3600000).toISOString()
-    }
-  ];
+  return [];
 }
 
 export function createDefaultEnSettings() {
@@ -1019,34 +993,12 @@ export function createSeedData(existingAuth = null) {
         rating: 5
       }
     ],
-    bookings: createSeedBookings(),
-    messages: [
-      {
-        id: 'msg_demo_1',
-        name: 'Zeynep Aydın',
-        email: 'zeynep@ornekstudio.com',
-        projectType: 'Web Geliştirme',
-        budget: '₺40.000 — ₺70.000',
-        message: 'Merhaba Emre, yeni danışmanlık girişimimiz için sade ve yönetim panelli bir tanıtım sitesi yaptırmak istiyoruz. Önümüzdeki hafta kısa bir görüşme planlayabilir miyiz?',
-        status: 'new',
-        note: '',
-        createdAt: isoAgo(1)
-      },
-      {
-        id: 'msg_demo_2',
-        name: 'Mert Şahin',
-        email: 'mert@fintechornek.com',
-        projectType: 'UI/UX Tasarım',
-        budget: '₺25.000 — ₺40.000',
-        message: 'Mobil uygulamamızın onboarding akışını yenilemek istiyoruz. Referans projelerinizi inceledik, uygunluğunuzu öğrenebilir miyiz?',
-        status: 'replied',
-        note: 'Teklif taslağı e-posta ile iletildi.',
-        createdAt: isoAgo(5)
-      }
-    ],
-    analytics: createSeedAnalytics(),
+    bookings: [],
+    messages: [],
+    analytics: createEmptyAnalytics(),
     stats: {
-      views: 365
+      views: 0,
+      uniqueVisitors: 0
     }
   };
 }
@@ -1407,11 +1359,15 @@ function mergeWithDefaults(data) {
                 tablet: Number(data.analytics.devices.tablet) || 0
               }
             : { desktop: 0, mobile: 0, tablet: 0 },
+          referrers: data.analytics.referrers && typeof data.analytics.referrers === 'object' ? data.analytics.referrers : {},
+          visitorHashes: data.analytics.visitorHashes && typeof data.analytics.visitorHashes === 'object' ? data.analytics.visitorHashes : {},
+          knownVisitors: Array.isArray(data.analytics.knownVisitors) ? data.analytics.knownVisitors : [],
           recentEvents: Array.isArray(data.analytics.recentEvents) ? data.analytics.recentEvents.slice(0, 40) : []
         }
-      : seed.analytics,
+      : createEmptyAnalytics(),
     stats: {
-      views: Number.isFinite(Number(data?.stats?.views)) ? Math.max(0, Math.floor(Number(data.stats.views))) : seed.stats.views
+      views: Number.isFinite(Number(data?.stats?.views)) ? Math.max(0, Math.floor(Number(data.stats.views))) : 0,
+      uniqueVisitors: Number.isFinite(Number(data?.stats?.uniqueVisitors)) ? Math.max(0, Math.floor(Number(data.stats.uniqueVisitors))) : 0
     }
   };
 }
