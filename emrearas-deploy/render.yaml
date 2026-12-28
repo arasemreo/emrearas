@@ -3,6 +3,7 @@ services:
     name: emrearas
     runtime: node
     plan: free
+    rootDir: emrearas-deploy
     buildCommand: "echo No dependencies to install"
     startCommand: "node server.js"
     healthCheckPath: /api/health
