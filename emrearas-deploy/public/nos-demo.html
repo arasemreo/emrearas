@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="tr" data-theme="dark" data-accent="indigo" data-font="modern" data-radius="rounded" data-card-style="solid" data-bg-pattern="glow">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#090b10">
+  <!-- SEO_META -->
+  <link rel="icon" type="image/png" sizes="64x64" href="/assets/favicon.png?v=3">
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg?v=3">
+  <link rel="shortcut icon" href="/assets/favicon.png?v=3">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=3">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+  <div class="site-shell">
+    <div class="ambient-glow" aria-hidden="true"></div>
+
+    <header class="site-header">
+      <div class="container header-inner">
+        <a href="/" class="brand">
+          <span class="brand-mark"><img src="/assets/logo-ea.png?v=3" alt="EA" class="brand-logo-img"></span>
+          <span class="brand-wordmark">
+            <span class="brand-name-row"><span class="brand-code-tag">&lt;</span><span class="brand-first">Emre</span><span class="brand-last">Aras</span><span class="brand-code-tag">/&gt;</span></span>
+            <span class="brand-sub"><span class="brand-sub-dot" aria-hidden="true"></span>STUDIO · FULL-STACK</span>
+          </span>
+        </a>
+
+        <div class="header-actions">
+          <a href="/" class="btn btn-ghost btn-sm">← Ana Sayfaya Dön</a>
+          <a href="/#sihirbaz" class="btn btn-primary btn-sm">Teklif Al</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="container nos-tool-page">
+      <section class="nos-tool-hero">
+        <span class="pill-badge available">
+          <span class="status-dot"></span>
+          Ücretsiz Canlı Araç · NOS Mini
+        </span>
+        <h1>Ücretsiz Nöbet Oluşturucu (NOS Mini)</h1>
+        <p class="hero-subtitle" style="margin:0 auto;">
+          Ekip veya eczane nöbet çizelgeni izin günleri, ardışık gün dinlenme kuralı ve hafta sonu dengesiyle saniyeler içinde çakışmasız oluştur. Excel/CSV olarak indir veya yazdır.
+        </p>
+      </section>
+
+      <div class="nos-tool-grid">
+        <section class="nos-tool-panel" aria-label="Nöbet ayarları">
+          <h2 style="font-size:1.15rem;margin-bottom:14px;">1. Dönem ve Kural Ayarları</h2>
+          <div class="form-grid" style="margin-bottom:14px;">
+            <div class="field">
+              <label for="nos-start-date">Başlangıç Tarihi</label>
+              <input type="date" id="nos-start-date">
+            </div>
+            <div class="field">
+              <label for="nos-days">Planlama Süresi</label>
+              <select id="nos-days">
+                <option value="7">7 Gün (1 Hafta)</option>
+                <option value="14" selected>14 Gün (2 Hafta)</option>
+                <option value="30">30 Gün (1 Ay)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-grid" style="margin-bottom:14px;">
+            <div class="field">
+              <label for="nos-per-day">Günlük Nöbetçi Sayısı</label>
+              <select id="nos-per-day">
+                <option value="1" selected>1 Kişi / Gün</option>
+                <option value="2">2 Kişi / Gün</option>
+              </select>
+            </div>
+            <div class="field" style="display:flex;align-items:flex-end;">
+              <label class="checkbox-row" style="margin-bottom:8px;font-size:0.86rem;">
+                <input type="checkbox" id="nos-no-consecutive" checked>
+                Ardışık gün üst üste nöbet yazma
+              </label>
+            </div>
+          </div>
+
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:18px 0 10px;">
+            <h2 style="font-size:1.05rem;margin:0;">2. Ekip Listesi &amp; İzin Günleri</h2>
+            <button type="button" class="btn btn-ghost btn-sm" id="nos-add-staff">+ Kişi Ekle</button>
+          </div>
+          <p style="font-size:0.8rem;color:var(--text-muted);margin-bottom:10px;">
+            İzin günlerini dönem içi gün numarası olarak virgülle yazabilirsiniz (ör. <code>3, 7</code> = 3. ve 7. gün nöbet yazma).
+          </p>
+          <div id="nos-staff-list" class="nos-staff-list"></div>
+
+          <div class="nos-tool-actions">
+            <button type="button" class="btn btn-primary" id="nos-generate-btn" style="flex:1;">Adil Çizelge Oluştur</button>
+          </div>
+          <div class="nos-tool-actions secondary">
+            <button type="button" class="btn btn-ghost btn-sm" id="nos-csv-btn">CSV İndir (Excel)</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="nos-print-btn">Yazdır / PDF</button>
+          </div>
+        </section>
+
+        <section class="nos-tool-panel" aria-label="Nöbet çizelgesi sonucu">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+            <h2 style="font-size:1.15rem;margin:0;">Oluşturulan Çizelge</h2>
+            <span class="nos-conflict-pill ok" id="nos-status-badge">Hazır</span>
+          </div>
+
+          <div class="nos-kpi-row" id="nos-kpi-row"></div>
+
+          <div class="nos-table-wrap">
+            <table class="nos-table" id="nos-schedule-table">
+              <thead>
+                <tr>
+                  <th>Gün</th>
+                  <th>Tarih</th>
+                  <th>Gün Adı</th>
+                  <th>Tür</th>
+                  <th>Atanan Nöbetçi(ler)</th>
+                </tr>
+              </thead>
+              <tbody id="nos-schedule-body"></tbody>
+            </table>
+          </div>
+
+          <div style="margin-top:22px;">
+            <h3 style="font-size:0.98rem;margin-bottom:10px;">Kişi Bazlı Adalet &amp; Hafta Sonu Dağılımı</h3>
+            <div id="nos-fairness-bars" class="nos-fairness-list"></div>
+          </div>
+        </section>
+      </div>
+
+      <section class="nos-cta-banner">
+        <div>
+          <span class="eyebrow" style="margin-bottom:6px;">Kurumsal Otomasyon</span>
+          <h2>Ekibin veya kurumun için özel kurallı tam otomasyon (NOS) mu lazım?</h2>
+          <p>İstek/tercih günleri, resmi tatil puanları, takım kuralları, WhatsApp/Telegram bildirimleri ve PDF raporlarıyla tamamen ihtiyacına özel kurulum yapıyorum.</p>
+        </div>
+        <div class="nos-cta-actions">
+          <a href="/#sihirbaz" class="btn btn-primary">30 Saniyede Projeni Planla →</a>
+          <a href="/#randevu" class="btn btn-ghost">Ücretsiz Ön Görüşme Al</a>
+        </div>
+      </section>
+
+      <section class="nos-explainer">
+        <h2>Adil Nöbet Dağıtım Algoritması Nasıl Çalışır?</h2>
+        <div class="faq-list" style="max-width:100%;">
+          <details class="faq-item" open>
+            <summary class="faq-question">Çakışmalar nasıl önlenir?</summary>
+            <div class="faq-answer">Her gün için önce izinli olanlar ve (kural açıksa) bir önceki gün nöbet tutanlar aday listesinden çıkarılır. Böylece hem izin ihlalleri hem de yorucu ardışık nöbetler en baştan engellenir.</div>
+          </details>
+          <details class="faq-item">
+            <summary class="faq-question">Hafta sonu nöbetleri nasıl dengelenir?</summary>
+            <div class="faq-answer">Uygun adaylar toplam nöbet yükü, hafta sonu nöbet sayısı ve son nöbetinden bu yana geçen gün sayısına göre puanlanır. Hafta sonları en az hafta sonu nöbeti olan kişi öncelikli seçilir.</div>
+          </details>
+          <details class="faq-item">
+            <summary class="faq-question">Girilen veriler sunucuya kaydediliyor mu?</summary>
+            <div class="faq-answer">Hayır. NOS Mini tamamen tarayıcınızda çalışır; girdiğiniz ekip isimleri veya izin günleri hiçbir yere kaydedilmez.</div>
+          </details>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <span>© 2026 Emre Aras — NOS Mini Ücretsiz Araç</span>
+        <div class="footer-right">
+          <nav class="footer-links">
+            <a href="/">Ana Sayfa</a>
+            <a href="/proje/nos-nobet-olusturma-sistemi">NOS Proje Detayı</a>
+            <a href="/cv">CV</a>
+            <a href="/#iletisim">İletişim</a>
+          </nav>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script type="module" src="/js/nos-demo.js"></script>
+</body>
+</html>

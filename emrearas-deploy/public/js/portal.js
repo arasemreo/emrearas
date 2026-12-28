@@ -813,6 +813,8 @@ function renderSettings(el) {
               <a href="/robots.txt" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">robots.txt</a>
               <a href="/rss.xml" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">RSS</a>
               <a href="/llms.txt" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">llms.txt</a>
+              <a href="/araclar/nobet-olusturucu" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">NOS Demo</a>
+              ${s.seo?.indexNowKey ? `<a href="/${escapeHtml(s.seo.indexNowKey)}.txt" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">IndexNow Key</a>` : ''}
             </div>
           </div>
 
@@ -857,11 +859,16 @@ function renderSettings(el) {
             </div>
           </div>
 
-          <div style="padding:12px 14px;border-radius:10px;background:var(--bg-hover);font-size:0.82rem;color:var(--text-secondary);line-height:1.55;">
+          <div style="padding:12px 14px;border-radius:10px;background:var(--bg-hover);font-size:0.82rem;color:var(--text-secondary);line-height:1.55;margin-bottom:12px;">
             <strong>Hızlı Kayıt Adımları:</strong>
             1) <a href="https://search.google.com/search-console" target="_blank" rel="noopener" style="color:var(--accent);">Google Search Console</a> veya <a href="https://www.bing.com/webmasters" target="_blank" rel="noopener" style="color:var(--accent);">Bing Webmaster Tools</a>’a site adresinizi ekleyin.
             2) HTML etiketi doğrulama kodunu yukarı yapıştırıp kaydedin.
             3) Doğrulama sonrası <code>${escapeHtml(window.location.origin)}/sitemap.xml</code> adresini gönderin.
+          </div>
+
+          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-secondary btn-sm" id="trigger-indexnow-btn">IndexNow ile Arama Motorlarına Bildir</button>
+            <span id="indexnow-result" style="font-size:0.83rem;color:var(--text-muted);"></span>
           </div>
         </div>
       </div>
@@ -975,6 +982,24 @@ function renderSettings(el) {
   };
   seoTitleInput.addEventListener('input', updateSeoPreview);
   seoDescInput.addEventListener('input', updateSeoPreview);
+
+  document.getElementById('trigger-indexnow-btn')?.addEventListener('click', async (e) => {
+    const btn = e.currentTarget;
+    const out = document.getElementById('indexnow-result');
+    btn.disabled = true;
+    out.textContent = 'Bildiriliyor…';
+    try {
+      const res = await api('/api/admin/seo/indexnow', { method: 'POST', body: {} });
+      out.style.color = res.ok ? 'var(--success, #10b981)' : 'var(--danger, #f43f5e)';
+      out.textContent = res.message || (res.ok ? 'Bildirildi.' : 'Gönderilemedi.');
+      if (res.ok) toast(res.message || 'IndexNow bildirimi tamamlandı.');
+    } catch (err) {
+      out.style.color = 'var(--danger, #f43f5e)';
+      out.textContent = err.message;
+    } finally {
+      btn.disabled = false;
+    }
+  });
 
   document.getElementById('settings-form').addEventListener('submit', async (e) => {
     e.preventDefault();

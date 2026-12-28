@@ -43,6 +43,7 @@ import {
 } from './lib/cloud.js';
 import { getNotifyConfig, sendNotification } from './lib/notify.js';
 import {
+  projectSlug,
   findProjectBySlugOrId,
   buildSeoMetaAndJsonLd,
   renderSsrMainHtml,
@@ -51,6 +52,11 @@ import {
   buildRssXml,
   buildLlmsTxt
 } from './lib/seo.js';
+import {
+  isValidIndexNowKey,
+  buildAllSiteUrls,
+  pingIndexNow
+} from './lib/indexnow.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -465,6 +471,24 @@ function renderCvHtmlWithSeo(req, res) {
   });
 }
 
+function renderNosDemoHtmlWithSeo(req, res) {
+  const filePath = path.join(PUBLIC_DIR, 'nos-demo.html');
+  let html;
+  try {
+    html = fs.readFileSync(filePath, 'utf8');
+  } catch {
+    return sendText(res, 404, 'Sayfa bulunamadı.');
+  }
+  const origin = getBaseOrigin(req);
+  const metaBlock = buildSeoMetaAndJsonLd({ db, origin, pageType: 'tool_nos' });
+  const rendered = html.includes('<!-- SEO_META -->')
+    ? html.replace('<!-- SEO_META -->', metaBlock)
+    : html;
+  return sendBufferedResponse(req, res, 200, 'text/html; charset=utf-8', rendered, {
+    'Cache-Control': 'no-cache'
+  });
+}
+
 function detectReferrer(refererHeader, hostHeader) {
   if (!refererHeader || typeof refererHeader !== 'string') return 'Doğrudan';
   try {
@@ -540,6 +564,18 @@ async function getBootstrapPayload() {
   };
 }
 
+function notifyIndexNowIfPublished(req, collectionKey, item) {
+  if (!item || item.status !== 'published') return;
+  if (collectionKey !== 'projects' && collectionKey !== 'posts') return;
+  const key = db.settings?.seo?.indexNowKey;
+  if (!isValidIndexNowKey(key)) return;
+  const origin = getBaseOrigin(req);
+  const itemUrl = collectionKey === 'projects'
+    ? `${origin}/proje/${encodeURIComponent(projectSlug(item))}`
+    : `${origin}/yazi/${encodeURIComponent(item.slug)}`;
+  pingIndexNow({ origin, key, urls: [itemUrl, `${origin}/`] }).catch(() => {});
+}
+
 function handleCrudRoute({ req, res, pathname, collectionKey, baseRoute, sanitizer }) {
   const method = req.method;
 
@@ -553,6 +589,7 @@ function handleCrudRoute({ req, res, pathname, collectionKey, baseRoute, sanitiz
         db[collectionKey].push(result.data);
       }
       saveDb(db);
+      notifyIndexNowIfPublished(req, collectionKey, result.data);
       return sendJson(res, 201, result.data);
     });
   }
@@ -578,6 +615,7 @@ function handleCrudRoute({ req, res, pathname, collectionKey, baseRoute, sanitiz
       if (result.error) return sendJson(res, 400, { error: result.error });
       db[collectionKey][idx] = result.data;
       saveDb(db);
+      notifyIndexNowIfPublished(req, collectionKey, result.data);
       return sendJson(res, 200, result.data);
     });
   }
@@ -655,6 +693,15 @@ const server = http.createServer(async (req, res) => {
       return sendBufferedResponse(req, res, 200, 'text/plain; charset=utf-8', buildLlmsTxt(db, origin), {
         'Cache-Control': 'public, max-age=3600'
       });
+    }
+    const indexNowKey = db.settings?.seo?.indexNowKey;
+    if (isValidIndexNowKey(indexNowKey) && pathname === `/${indexNowKey}.txt` && isGetOrHead) {
+      return sendBufferedResponse(req, res, 200, 'text/plain; charset=utf-8', indexNowKey, {
+        'Cache-Control': 'public, max-age=86400'
+      });
+    }
+    if ((pathname === '/araclar/nobet-olusturucu' || pathname === '/araclar/nobet-olusturucu/' || pathname === '/araclar' || pathname === '/araclar/') && isGetOrHead) {
+      return renderNosDemoHtmlWithSeo(req, res);
     }
 
     // iPhone 11 PWA Companion App routes
@@ -1092,6 +1139,14 @@ const server = http.createServer(async (req, res) => {
         if (aboutSec && body.en?.about?.heading) aboutSec.titleEn = db.settings.en.about.heading;
         saveDb(db);
         return sendJson(res, 200, db.settings);
+      }
+
+      if (pathname === '/api/admin/seo/indexnow' && method === 'POST') {
+        const origin = getBaseOrigin(req);
+        const key = db.settings?.seo?.indexNowKey;
+        const urls = buildAllSiteUrls(db, origin);
+        const result = await pingIndexNow({ origin, key, urls });
+        return sendJson(res, 200, result);
       }
 
       if (pathname === '/api/admin/reorder' && method === 'PUT') {

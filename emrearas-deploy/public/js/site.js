@@ -10,6 +10,11 @@ import {
   bindGuestbookForm,
   initAssistantWidget
 } from './studio-widgets.js';
+import {
+  buildGuaranteesAndScenariosHtml,
+  buildProjectWizardHtml,
+  bindConversionWidgets
+} from './conversion-widgets.js';
 
 const params = new URLSearchParams(window.location.search);
 const isPreview = params.get('preview') === '1';
@@ -513,10 +518,11 @@ function buildHeroSection(sec, settings) {
 }
 
 function buildProjectsSection(sec) {
+  const demoBtn = `<a href="/araclar/nobet-olusturucu" class="btn btn-ghost btn-sm" style="white-space:nowrap;">${currentLang === 'en' ? 'Try NOS Mini Demo →' : 'NOS Mini Demo →'}</a>`;
   return `
     <section class="section" id="${escapeHtml(sec.anchor || 'projeler')}">
       <div class="container">
-        ${sectionHeaderHtml(sec, '<div class="filter-pills" id="project-filters" role="tablist"></div>')}
+        ${sectionHeaderHtml(sec, `<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end;"><div class="filter-pills" id="project-filters" role="tablist"></div>${demoBtn}</div>`)}
         <div class="projects-grid" id="projects-grid"></div>
       </div>
     </section>
@@ -563,6 +569,7 @@ function buildServicesSection(sec, services) {
       <div class="container">
         ${sectionHeaderHtml(sec)}
         <div class="services-grid">${body}</div>
+        ${buildGuaranteesAndScenariosHtml(currentLang, escapeHtml)}
       </div>
     </section>
   `;
@@ -766,28 +773,9 @@ function buildContactSection(sec, settings) {
     .map((bo) => `<option value="${escapeHtml(bo)}">${escapeHtml(bo)}</option>`)
     .join('');
 
-  const calcHtml = settings.calculator?.enabled !== false ? `
-    <div class="scope-calculator" id="scope-calculator">
-      <div class="scope-calc-head">
-        <div>
-          <h3 style="margin-bottom:4px;">${escapeHtml(t('calcTitle'))}</h3>
-          <p style="color:var(--text-secondary);font-size:0.9rem;">${escapeHtml(t('calcSub'))}</p>
-        </div>
-      </div>
-      <div class="scope-calc-chips" id="scope-calc-chips">
-        ${SCOPE_OPTIONS.map((opt) => `
-          <label class="scope-chip">
-            <input type="checkbox" value="${escapeHtml(opt.id)}">
-            <span>${escapeHtml(currentLang === 'en' ? opt.en : opt.tr)}</span>
-          </label>
-        `).join('')}
-      </div>
-      <div class="scope-calc-footer">
-        <div class="scope-estimate" id="scope-estimate">${escapeHtml(t('calcPickOne'))}</div>
-        <button type="button" class="btn btn-primary btn-sm" id="scope-apply-btn" disabled>${escapeHtml(t('calcApply'))}</button>
-      </div>
-    </div>
-  ` : '';
+  const calcHtml = settings.calculator?.enabled !== false
+    ? buildProjectWizardHtml(settings, currentLang, escapeHtml)
+    : '';
 
   return `
     <section class="section" id="${escapeHtml(sec.anchor || 'iletisim')}">
@@ -1552,7 +1540,7 @@ function renderSite() {
   bindBeforeAfterSlider();
   bindMilestonesTrack(siteData.milestones || []);
   bindGuestbookForm(currentLang);
-  bindScopeCalculator();
+  bindConversionWidgets(siteData.settings, currentLang, escapeHtml);
   bindContactForm(siteData.settings);
   renderNewsletterBand(siteData.settings);
   renderFooter(siteData.settings);

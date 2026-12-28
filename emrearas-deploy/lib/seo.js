@@ -165,6 +165,12 @@ export function buildSeoMetaAndJsonLd({ db, origin, post = null, project = null,
     description = settings.cv?.summary || baseDesc;
     ogType = 'profile';
     pageUrl = `${origin}/cv`;
+  } else if (pageType === 'tool_nos') {
+    title = 'Ücretsiz Nöbet Oluşturucu (NOS Mini) — Adil & Çakışmasız Çizelge | Emre Aras';
+    description = 'Ekip ve eczane nöbet çizelgelerini saniyeler içinde adil, hafta sonu dengeli ve çakışmasız oluşturan ücretsiz çevrimiçi NOS Mini nöbet planlama simülatörü.';
+    keywords = 'ücretsiz nöbet oluşturucu, nöbet çizelgesi programı, eczane nöbet listesi, adil nöbet dağıtımı, çakışmasız nöbet planlama, NOS, Emre Aras, otomasyon yazılımı';
+    ogType = 'website';
+    pageUrl = `${origin}/araclar/nobet-olusturucu`;
   }
 
   const googleVer = String(seo.googleVerification || '').trim() || 'Hg3wlmztZR-CMVxNHbmPGpMNEevXFvlbZlKgNtqRGUg';
@@ -375,6 +381,25 @@ export function buildSeoMetaAndJsonLd({ db, origin, post = null, project = null,
       url: pageUrl,
       mainEntity: { '@id': `${origin}/#person` }
     });
+  } else if (pageType === 'tool_nos') {
+    graph.push({
+      '@type': 'WebApplication',
+      name: 'NOS Mini — Ücretsiz Nöbet Oluşturucu',
+      description,
+      url: pageUrl,
+      applicationCategory: 'BusinessApplication',
+      operatingSystem: 'Web',
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'TRY' },
+      author: { '@id': `${origin}/#person` }
+    });
+    graph.push({
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Ana Sayfa', item: `${origin}/` },
+        { '@type': 'ListItem', position: 2, name: 'Araçlar', item: `${origin}/araclar/nobet-olusturucu` },
+        { '@type': 'ListItem', position: 3, name: 'NOS Mini Nöbet Oluşturucu', item: pageUrl }
+      ]
+    });
   }
 
   metaTags.push(`<script type="application/ld+json">${safeJsonLd({ '@context': 'https://schema.org', '@graph': graph })}</script>`);
@@ -436,7 +461,16 @@ export function renderSsrMainHtml({ db, origin, post = null, project = null }) {
       <p>${escapeHtml(settings.role || 'Full-Stack Yazılım Geliştirici')}${settings.contact?.location ? ` · ${escapeHtml(settings.contact.location)}` : ''}</p>
       <h1>${escapeHtml(settings.hero?.headline || `${ownerName} — Full-Stack Yazılım Geliştirici`)}</h1>
       <p>${escapeHtml(settings.hero?.subtitle || '')}</p>
-      <p><a href="#projeler">Projeleri İncele</a> · <a href="/cv">Özgeçmiş / CV</a> · <a href="#iletisim">İletişim</a></p>
+      <p><a href="#projeler">Projeleri İncele</a> · <a href="/araclar/nobet-olusturucu">Ücretsiz NOS Mini Demo</a> · <a href="/cv">Özgeçmiş / CV</a> · <a href="#iletisim">İletişim</a></p>
+    </section>
+    <section id="garantiler">
+      <h2>4 Net Çalışma Garantisi</h2>
+      <ul>
+        <li>Ücretsiz 15 dk Ön Görüşme</li>
+        <li>Kodlamadan Önce Tasarım Onayı</li>
+        <li>Kod Bilmeden Yönetim Portalı</li>
+        <li>Teslim Sonrası Teknik Destek</li>
+      </ul>
     </section>
     ${publishedProjects.length ? `<section id="projeler">
       <h2>Öne Çıkan Projeler</h2>
@@ -511,6 +545,7 @@ export function buildSitemapXml(db, origin) {
   const publishedPosts = (db?.posts || []).filter((p) => p.status === 'published');
   const urls = [
     { loc: `${origin}/`, lastmod: today, changefreq: 'weekly', priority: '1.0' },
+    { loc: `${origin}/araclar/nobet-olusturucu`, lastmod: today, changefreq: 'weekly', priority: '0.9' },
     { loc: `${origin}/cv`, lastmod: today, changefreq: 'monthly', priority: '0.8' },
     ...publishedProjects.map((p) => ({
       loc: `${origin}/proje/${encodeURIComponent(projectSlug(p))}`,
@@ -582,6 +617,9 @@ export function buildLlmsTxt(db, origin) {
     `- RSS Beslemesi: ${origin}/rss.xml`,
     `- Sitemap: ${origin}/sitemap.xml`,
     ...(skills ? [`- Yetenekler: ${skills}`] : []),
+    '',
+    '## Ücretsiz Araçlar',
+    `- [Ücretsiz Nöbet Oluşturucu (NOS Mini)](${origin}/araclar/nobet-olusturucu): Ekip ve eczane nöbet çizelgelerini saniyeler içinde adil, hafta sonu dengeli ve çakışmasız oluşturan ücretsiz simülatör.`,
     '',
     '## Hizmetler',
     ...activeServices.map((sv) => `- **${sv.title}**: ${sv.description || ''}`),

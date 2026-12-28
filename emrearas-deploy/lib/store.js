@@ -3,6 +3,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { isCloudEnabled, cloudGetDb, cloudSaveDb } from './cloud.js';
+import { generateIndexNowKey, isValidIndexNowKey } from './indexnow.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -1015,8 +1016,8 @@ export function createSeedData(existingAuth = null) {
         eyebrowEn: 'Newsletter',
         title: 'Yeni Projelerden Haberdar Ol',
         titleEn: 'Stay Updated on New Projects',
-        description: 'Yeni yayınladığım projeler, otomasyon araçları ve teknik yazılar doğrudan e-postana gelsin. Spam yok.',
-        descriptionEn: 'Get notified when I launch new projects, automation tools, or technical notes. No spam.',
+        description: 'Yeni ücretsiz araçlar, otomasyon şablonları ve teknik rehberler yayınlandığında ilk sen haberdar ol. Spam yok.',
+        descriptionEn: 'Be first to get new free tools, automation templates, and technical guides. No spam.',
         buttonLabel: 'Abone Ol',
         buttonLabelEn: 'Subscribe'
       },
@@ -1077,13 +1078,15 @@ export function createSeedData(existingAuth = null) {
           'yazılım geliştirici, full-stack developer, web yazılım, Node.js geliştirici, React, otomasyon yazılımı, nöbet oluşturma sistemi, özel yönetim paneli, Emre Aras, Erzurum yazılım',
         googleVerification: 'Hg3wlmztZR-CMVxNHbmPGpMNEevXFvlbZlKgNtqRGUg',
         bingVerification: '',
-        yandexVerification: ''
+        yandexVerification: '',
+        indexNowKey: generateIndexNowKey()
       },
       footer: {
         text: '© 2026 Emre Aras. Tüm hakları saklıdır.',
         showPortalLink: true,
         links: [
           { id: 'ft_projects', label: 'Projeler', labelEn: 'Projects', url: '#projeler', newTab: false },
+          { id: 'ft_nos_demo', label: 'NOS Demo', labelEn: 'NOS Demo', url: '/araclar/nobet-olusturucu', newTab: false },
           { id: 'ft_blog', label: 'Blog', labelEn: 'Blog', url: '#blog', newTab: false },
           { id: 'ft_cv', label: 'CV', labelEn: 'Resume', url: '/cv', newTab: false },
           { id: 'ft_contact', label: 'İletişim', labelEn: 'Contact', url: '#iletisim', newTab: false }
@@ -1932,7 +1935,10 @@ export function sanitizeSettings(input, base) {
         : (base.seo?.bingVerification || ''),
       yandexVerification: src.seo?.yandexVerification !== undefined
         ? sanitizeString(src.seo.yandexVerification, 120)
-        : (base.seo?.yandexVerification || '')
+        : (base.seo?.yandexVerification || ''),
+      indexNowKey: isValidIndexNowKey(src.seo?.indexNowKey)
+        ? src.seo.indexNowKey.trim()
+        : (isValidIndexNowKey(base.seo?.indexNowKey) ? base.seo.indexNowKey.trim() : generateIndexNowKey())
     },
     footer: {
       text: footerText,
