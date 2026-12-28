@@ -1551,7 +1551,322 @@
   .blog-grid,
   .form-grid,
   .modal-meta-grid,
-  .stats-row {
+  .stats-row,
+  .case-study-grid {
     grid-template-columns: 1fr;
   }
+
+  .floating-whatsapp {
+    left: 16px;
+    bottom: 16px;
+    padding: 10px 14px;
+    font-size: 0.84rem;
+  }
+
+  .floating-admin-pill {
+    right: 16px;
+    bottom: 16px;
+  }
+}
+
+/* ==================== V3 UPGRADES ==================== */
+.announcement-bar {
+  background: linear-gradient(90deg, var(--accent), var(--accent-strong));
+  color: #fff;
+  font-size: 0.86rem;
+  font-weight: 500;
+  padding: 9px 0;
+  position: relative;
+  z-index: 45;
+}
+
+.announcement-inner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  text-align: center;
+}
+
+.announcement-link {
+  color: #fff;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.theme-switch-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: all var(--transition);
+}
+
+.theme-switch-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.project-stage-badge {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  padding: 4px 11px;
+  border-radius: var(--radius-pill);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.project-stage-badge.inline {
+  position: static;
+  backdrop-filter: none;
+}
+
+.project-stage-badge.live {
+  background: rgba(16, 185, 129, 0.18);
+  color: #6ee7b7;
+  border-color: rgba(16, 185, 129, 0.4);
+}
+
+.project-stage-badge.in_progress {
+  background: rgba(245, 158, 11, 0.2);
+  color: #fde68a;
+  border-color: rgba(245, 158, 11, 0.45);
+}
+
+.project-stage-badge.planned {
+  background: rgba(56, 189, 248, 0.18);
+  color: #bae6fd;
+  border-color: rgba(56, 189, 248, 0.4);
+}
+
+:root[data-theme="light"] .project-stage-badge.live { color: #047857; background: rgba(16, 185, 129, 0.14); }
+:root[data-theme="light"] .project-stage-badge.in_progress { color: #b45309; background: rgba(245, 158, 11, 0.15); }
+:root[data-theme="light"] .project-stage-badge.planned { color: #0369a1; background: rgba(14, 165, 233, 0.14); }
+
+.modal-gallery-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(9, 11, 16, 0.7);
+  color: #fff;
+  font-size: 1.5rem;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background var(--transition);
+}
+
+.modal-gallery-nav:hover {
+  background: var(--accent);
+}
+
+.modal-gallery-nav.prev { left: 14px; }
+.modal-gallery-nav.next { right: 14px; }
+
+.modal-gallery-thumbs {
+  display: flex;
+  gap: 8px;
+  padding: 12px 24px 0;
+  overflow-x: auto;
+}
+
+.modal-thumb {
+  width: 72px;
+  height: 46px;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 2px solid transparent;
+  padding: 0;
+  background: var(--bg-hover);
+  cursor: pointer;
+  flex-shrink: 0;
+  opacity: 0.72;
+  transition: all var(--transition);
+}
+
+.modal-thumb.active,
+.modal-thumb:hover {
+  opacity: 1;
+  border-color: var(--accent);
+}
+
+.modal-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.case-study-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin: 20px 0 22px;
+}
+
+.case-study-box {
+  padding: 16px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-hover);
+  border: 1px solid var(--border);
+}
+
+.case-study-label {
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+  margin-bottom: 6px;
+}
+
+.case-study-text {
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+/* Scope Calculator */
+.scope-calculator {
+  margin-bottom: 24px;
+  padding: 24px;
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+}
+
+.scope-calc-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.scope-calc-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.scope-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-hover);
+  color: var(--text-primary);
+  font-size: 0.86rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all var(--transition);
+  user-select: none;
+}
+
+.scope-chip:hover {
+  border-color: var(--accent);
+}
+
+.scope-chip input {
+  accent-color: var(--accent);
+  margin: 0;
+}
+
+.scope-chip.selected {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--text-primary);
+}
+
+.scope-calc-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.scope-estimate {
+  font-size: 0.92rem;
+  color: var(--text-secondary);
+}
+
+.scope-estimate strong {
+  color: var(--accent);
+  font-size: 1.05rem;
+}
+
+/* Floating WhatsApp */
+.floating-whatsapp {
+  position: fixed;
+  left: 20px;
+  bottom: 20px;
+  z-index: 58;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 18px;
+  border-radius: var(--radius-pill);
+  background: #16a34a;
+  color: #fff;
+  font-size: 0.88rem;
+  font-weight: 700;
+  box-shadow: 0 10px 28px rgba(22, 163, 74, 0.35);
+  transition: transform var(--transition), background var(--transition);
+}
+
+.floating-whatsapp:hover {
+  background: #15803d;
+  transform: translateY(-2px);
+}
+
+/* Maintenance Mode */
+.maintenance-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: var(--bg);
+}
+
+.maintenance-card {
+  width: min(460px, 100%);
+  padding: 40px 28px;
+  text-align: center;
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+}
+
+.maintenance-card h1 {
+  font-size: 1.6rem;
+  margin-bottom: 10px;
+}
+
+.maintenance-card p {
+  color: var(--text-secondary);
 }

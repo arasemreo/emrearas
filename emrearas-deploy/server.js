@@ -38,6 +38,7 @@ import {
   cloudListMedia,
   cloudDeleteMedia
 } from './lib/cloud.js';
+import { getNotifyConfig, sendNotification } from './lib/notify.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -64,7 +65,9 @@ const MIME_TYPES = {
   '.gif': 'image/gif',
   '.pdf': 'application/pdf',
   '.ico': 'image/x-icon',
-  '.woff2': 'font/woff2'
+  '.woff2': 'font/woff2',
+  '.xml': 'application/xml; charset=utf-8',
+  '.webmanifest': 'application/manifest+json; charset=utf-8'
 };
 
 const ALLOWED_IMAGE_MIME = new Map([
@@ -326,8 +329,9 @@ async function listMediaItems() {
 }
 
 function getPublicSitePayload() {
+  const { notifications: _omitNotifications, ...publicSettings } = db.settings || {};
   return {
-    settings: db.settings,
+    settings: publicSettings,
     sections: db.sections.filter((sec) => sec.visible !== false),
     projects: db.projects.filter((p) => p.status === 'published'),
     services: db.services.filter((s) => s.active !== false),
@@ -336,6 +340,85 @@ function getPublicSitePayload() {
     experience: db.experience,
     testimonials: db.testimonials
   };
+}
+
+function escapeAttr(val) {
+  return String(val ?? '')
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
+}
+
+function getBaseOrigin(req) {
+  const protoHeader = String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim();
+  const proto = protoHeader === 'https' || protoHeader === 'http' ? protoHeader : 'http';
+  const host = String(req.headers['x-forwarded-host'] || req.headers.host || `localhost:${PORT}`).split(',')[0].trim();
+  return `${proto}://${host}`;
+}
+
+function renderIndexHtmlWithSeo(req, res, postSlug = null) {
+  const indexPath = path.join(PUBLIC_DIR, 'index.html');
+  let html;
+  try {
+    html = fs.readFileSync(indexPath, 'utf8');
+  } catch {
+    return sendText(res, 404, 'Sayfa bulunamadı.');
+  }
+
+  const origin = getBaseOrigin(req);
+  const seo = db.settings?.seo || {};
+  let title = seo.title || `${db.settings?.ownerName || 'Emre Aras'} — Portföy`;
+  let description = seo.description || 'Kişisel portföy, projeler ve yönetim portalı.';
+  let ogImage = `${origin}/assets/og-card.png`;
+  let ogType = 'website';
+  let pageUrl = `${origin}/`;
+
+  if (postSlug) {
+    const post = db.posts.find((p) => p.status === 'published' && (p.slug === postSlug || p.id === postSlug));
+    if (post) {
+      title = `${post.title} — ${db.settings?.ownerName || 'Emre Aras'}`;
+      description = post.excerpt || description;
+      ogType = 'article';
+      pageUrl = `${origin}/yazi/${encodeURIComponent(post.slug)}`;
+      const cover = String(post.coverImage || '');
+      if (cover && /\.(png|jpe?g|webp)$/i.test(cover)) {
+        ogImage = cover.startsWith('http') ? cover : `${origin}${cover.startsWith('/') ? '' : '/'}${cover}`;
+      }
+    }
+  }
+
+  const metaBlock = [
+    `<title>${escapeAttr(title)}</title>`,
+    `<meta name="description" content="${escapeAttr(description)}">`,
+    `<meta property="og:type" content="${ogType}">`,
+    `<meta property="og:site_name" content="${escapeAttr(db.settings?.ownerName || 'Emre Aras')}">`,
+    `<meta property="og:title" content="${escapeAttr(title)}">`,
+    `<meta property="og:description" content="${escapeAttr(description)}">`,
+    `<meta property="og:url" content="${escapeAttr(pageUrl)}">`,
+    `<meta property="og:image" content="${escapeAttr(ogImage)}">`,
+    `<meta property="og:image:width" content="1200">`,
+    `<meta property="og:image:height" content="630">`,
+    `<meta name="twitter:card" content="summary_large_image">`,
+    `<meta name="twitter:title" content="${escapeAttr(title)}">`,
+    `<meta name="twitter:description" content="${escapeAttr(description)}">`,
+    `<meta name="twitter:image" content="${escapeAttr(ogImage)}">`,
+    `<link rel="canonical" href="${escapeAttr(pageUrl)}">`
+  ].join('\n  ');
+
+  const rendered = html.includes('<!-- SEO_META -->')
+    ? html.replace('<!-- SEO_META -->', metaBlock)
+    : html;
+
+  const buf = Buffer.from(rendered, 'utf8');
+  res.writeHead(200, {
+    'Content-Type': 'text/html; charset=utf-8',
+    'Content-Length': buf.length,
+    'Cache-Control': 'no-cache',
+    'X-Content-Type-Options': 'nosniff'
+  });
+  res.end(buf);
 }
 
 function detectReferrer(refererHeader, hostHeader) {
@@ -380,6 +463,7 @@ function publicAnalyticsView(analytics) {
 async function getBootstrapPayload() {
   return {
     storage: isCloudEnabled() ? 'upstash' : 'local',
+    notifyConfigured: getNotifyConfig(db.settings).configured,
     user: {
       username: db.auth.username,
       isDefault: Boolean(db.auth.isDefault),
@@ -490,14 +574,81 @@ const server = http.createServer(async (req, res) => {
       });
     }
 
-    // Favicon
+    // Favicon & SEO
     if (pathname === '/favicon.ico' && (method === 'GET' || method === 'HEAD')) {
       return serveFile(res, ASSETS_DIR, 'favicon.svg', 'public, max-age=86400');
+    }
+    if (pathname === '/robots.txt' && method === 'GET') {
+      const origin = getBaseOrigin(req);
+      const body = `User-agent: *\nAllow: /\nDisallow: /portal\nDisallow: /app\nDisallow: /api/\nSitemap: ${origin}/sitemap.xml\n`;
+      return sendText(res, 200, body);
+    }
+    if (pathname === '/sitemap.xml' && method === 'GET') {
+      const origin = getBaseOrigin(req);
+      const today = new Date().toISOString().slice(0, 10);
+      const urls = [
+        { loc: `${origin}/`, lastmod: today, priority: '1.0' },
+        { loc: `${origin}/cv`, lastmod: today, priority: '0.8' },
+        ...db.posts
+          .filter((p) => p.status === 'published')
+          .map((p) => ({
+            loc: `${origin}/yazi/${encodeURIComponent(p.slug)}`,
+            lastmod: String(p.updatedAt || p.publishedAt || today).slice(0, 10),
+            priority: '0.7'
+          }))
+      ];
+      const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls
+        .map((u) => `  <url><loc>${escapeAttr(u.loc)}</loc><lastmod>${u.lastmod}</lastmod><priority>${u.priority}</priority></url>`)
+        .join('\n')}\n</urlset>\n`;
+      const buf = Buffer.from(xml, 'utf8');
+      res.writeHead(200, {
+        'Content-Type': 'application/xml; charset=utf-8',
+        'Content-Length': buf.length,
+        'Cache-Control': 'public, max-age=3600',
+        'X-Content-Type-Options': 'nosniff'
+      });
+      return res.end(buf);
+    }
+
+    // iPhone 11 PWA Companion App routes
+    if ((pathname === '/app' || pathname === '/app/' || pathname === '/app.html') && method === 'GET') {
+      return serveFile(res, PUBLIC_DIR, 'app.html', 'no-cache');
+    }
+    if (pathname === '/manifest-app.json' && method === 'GET') {
+      const manifestPath = path.join(PUBLIC_DIR, 'manifest-app.json');
+      try {
+        const data = fs.readFileSync(manifestPath);
+        res.writeHead(200, {
+          'Content-Type': 'application/manifest+json; charset=utf-8',
+          'Content-Length': data.length,
+          'Cache-Control': 'no-cache',
+          'X-Content-Type-Options': 'nosniff'
+        });
+        return res.end(data);
+      } catch {
+        return sendText(res, 404, 'Manifest bulunamadı.');
+      }
+    }
+    if (pathname === '/sw-app.js' && method === 'GET') {
+      const swPath = path.join(PUBLIC_DIR, 'sw-app.js');
+      try {
+        const data = fs.readFileSync(swPath);
+        res.writeHead(200, {
+          'Content-Type': 'text/javascript; charset=utf-8',
+          'Content-Length': data.length,
+          'Cache-Control': 'no-cache',
+          'Service-Worker-Allowed': '/',
+          'X-Content-Type-Options': 'nosniff'
+        });
+        return res.end(data);
+      } catch {
+        return sendText(res, 404, 'Service worker bulunamadı.');
+      }
     }
 
     // Page routes
     if ((pathname === '/' || pathname === '/index.html') && method === 'GET') {
-      return serveFile(res, PUBLIC_DIR, 'index.html', 'no-cache');
+      return renderIndexHtmlWithSeo(req, res, null);
     }
     if ((pathname === '/portal' || pathname === '/portal/' || pathname === '/portal.html') && method === 'GET') {
       return serveFile(res, PUBLIC_DIR, 'portal.html', 'no-cache');
@@ -506,7 +657,8 @@ const server = http.createServer(async (req, res) => {
       return serveFile(res, PUBLIC_DIR, 'cv.html', 'no-cache');
     }
     if ((pathname.startsWith('/yazi/') || pathname.startsWith('/blog/')) && method === 'GET') {
-      return serveFile(res, PUBLIC_DIR, 'index.html', 'no-cache');
+      const slug = decodeURIComponent(pathname.replace(/^\/(?:yazi|blog)\//, '').split('/')[0] || '');
+      return renderIndexHtmlWithSeo(req, res, slug || null);
     }
 
     // Uploaded files (local cache first, Upstash Redis fallback if enabled)
@@ -650,6 +802,13 @@ const server = http.createServer(async (req, res) => {
         device: detectDevice(req.headers['user-agent'])
       });
       saveDb(db);
+      if (getNotifyConfig(db.settings).onBooking) {
+        sendNotification(db.settings, {
+          eventType: 'booking',
+          title: `Yeni Randevu Talebi — ${name}`,
+          body: `Tarih: ${dateStr} · ${timeStr}\nTür: ${meetingType}\nE-posta: ${email}${notes ? `\nNot: ${notes}` : ''}`
+        }).catch(() => {});
+      }
       return sendJson(res, 201, { ok: true, id: booking.id, date: booking.date, time: booking.time });
     }
 
@@ -684,6 +843,13 @@ const server = http.createServer(async (req, res) => {
         device: detectDevice(req.headers['user-agent'])
       });
       saveDb(db);
+      if (getNotifyConfig(db.settings).onContact) {
+        sendNotification(db.settings, {
+          eventType: 'contact',
+          title: `Yeni İletişim Mesajı — ${name}`,
+          body: `Proje: ${projectType}\nBütçe: ${budget}\nE-posta: ${email}\n\n${message.slice(0, 600)}`
+        }).catch(() => {});
+      }
       return sendJson(res, 201, { ok: true, id: entry.id });
     }
 
@@ -806,6 +972,27 @@ const server = http.createServer(async (req, res) => {
         db[collection] = reorderCollection(db[collection], body.ids);
         saveDb(db);
         return sendJson(res, 200, { collection, items: db[collection] });
+      }
+
+      // Notification test endpoint
+      if (pathname === '/api/admin/notifications/test' && method === 'POST') {
+        const body = await readJsonBody(req, 32 * 1024);
+        const mergedSettings = {
+          ...db.settings,
+          notifications: {
+            ...(db.settings.notifications || {}),
+            ...(body.telegramBotToken !== undefined ? { telegramBotToken: sanitizeString(body.telegramBotToken, 160) } : {}),
+            ...(body.telegramChatId !== undefined ? { telegramChatId: sanitizeString(body.telegramChatId, 80) } : {}),
+            ...(body.webhookUrl !== undefined ? { webhookUrl: sanitizeString(body.webhookUrl, 500) } : {})
+          }
+        };
+        const result = await sendNotification(mergedSettings, {
+          eventType: 'test',
+          title: 'Test Bildirimi — Emre Aras Portal',
+          body: 'iPhone / Telegram anlık bildirim bağlantınız aktif ve çalışıyor.',
+          force: true
+        });
+        return sendJson(res, 200, result);
       }
 
       // Analytics endpoints

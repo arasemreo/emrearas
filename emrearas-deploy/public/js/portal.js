@@ -3,6 +3,7 @@ import { renderBlogAdmin } from './portal-modules/blog.js';
 import { renderBookingsAdmin } from './portal-modules/bookings.js';
 import { renderCvAdmin } from './portal-modules/cv.js';
 import { renderI18nAdmin } from './portal-modules/i18n.js';
+import { renderIntegrationsAdmin } from './portal-modules/integrations.js';
 
 const SECTION_TITLES = {
   dashboard: 'Genel Bakış',
@@ -20,6 +21,7 @@ const SECTION_TITLES = {
   bookings: 'Randevular',
   media: 'Medya Kütüphanesi',
   messages: 'Gelen Mesajlar',
+  integrations: 'Bildirimler & iPhone Uygulaması',
   backup: 'Yedekleme & Güvenlik'
 };
 
@@ -423,6 +425,7 @@ function renderSection() {
     case 'bookings': renderBookingsAdmin(container, ctx); break;
     case 'media': renderMediaAdmin(container); break;
     case 'messages': renderMessagesAdmin(container); break;
+    case 'integrations': renderIntegrationsAdmin(container, ctx); break;
     case 'backup': renderBackupAdmin(container); break;
     default: renderDashboard(container);
   }
@@ -1748,22 +1751,28 @@ function openProjectFormModal(project) {
   const p = project || {
     title: '',
     category: 'Web Uygulaması',
+    stage: 'live',
     summary: '',
     description: '',
+    challenge: '',
+    solution: '',
+    outcome: '',
     client: '',
     year: String(new Date().getFullYear()),
     tags: [],
     coverImage: '/assets/project-1.svg',
+    gallery: [],
     liveUrl: '',
     repoUrl: '',
     featured: false,
     status: 'published'
   };
+  let draftGallery = Array.isArray(p.gallery) ? [...p.gallery] : (p.coverImage ? [p.coverImage] : []);
 
   openEditorModal(
     project ? 'Projeyi Düzenle' : 'Yeni Proje Ekle',
     `
-      <div class="form-row">
+      <div class="form-row-3">
         <div class="field">
           <label for="m-prj-title">Proje Başlığı *</label>
           <input id="m-prj-title" required value="${escapeHtml(p.title)}">
@@ -1772,11 +1781,20 @@ function openProjectFormModal(project) {
           <label for="m-prj-cat">Kategori</label>
           <input id="m-prj-cat" list="prj-cats" value="${escapeHtml(p.category)}">
           <datalist id="prj-cats">
+            <option value="Otomasyon Sistemi">
             <option value="Web Uygulaması">
             <option value="UI/UX Tasarım">
             <option value="Marka Kimliği">
             <option value="Mobil Uygulama">
           </datalist>
+        </div>
+        <div class="field">
+          <label for="m-prj-stage">Aşama Rozeti</label>
+          <select id="m-prj-stage">
+            <option value="live" ${p.stage === 'live' || !p.stage ? 'selected' : ''}>Yayında</option>
+            <option value="in_progress" ${p.stage === 'in_progress' ? 'selected' : ''}>Geliştiriliyor</option>
+            <option value="planned" ${p.stage === 'planned' ? 'selected' : ''}>Planlanıyor</option>
+          </select>
         </div>
       </div>
       <div class="field">
@@ -1791,6 +1809,16 @@ function openProjectFormModal(project) {
             </label>
           </div>
         </div>
+      </div>
+      <div class="field">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <label style="margin:0;">Galeri Görselleri (Çoklu Ekran Görüntüsü)</label>
+          <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
+            + Galeri Görseli Yükle
+            <input type="file" id="m-prj-gallery-file" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden>
+          </label>
+        </div>
+        <div id="m-prj-gallery-list" style="display:flex;gap:8px;flex-wrap:wrap;"></div>
       </div>
       <div class="form-row">
         <div class="field">
@@ -1812,11 +1840,25 @@ function openProjectFormModal(project) {
       </div>
       <div class="field">
         <label for="m-prj-desc">Detaylı Açıklama (TR)</label>
-        <textarea id="m-prj-desc" style="min-height:110px;">${escapeHtml(p.description)}</textarea>
+        <textarea id="m-prj-desc" style="min-height:95px;">${escapeHtml(p.description)}</textarea>
       </div>
       <div class="field">
         <label for="m-prj-desc-en">Detaylı Açıklama (EN)</label>
-        <textarea id="m-prj-desc-en" style="min-height:86px;">${escapeHtml(p.descriptionEn || '')}</textarea>
+        <textarea id="m-prj-desc-en" style="min-height:76px;">${escapeHtml(p.descriptionEn || '')}</textarea>
+      </div>
+      <div class="form-row-3">
+        <div class="field">
+          <label for="m-prj-challenge">Sorun / İhtiyaç (TR)</label>
+          <textarea id="m-prj-challenge" style="min-height:74px;">${escapeHtml(p.challenge || '')}</textarea>
+        </div>
+        <div class="field">
+          <label for="m-prj-solution">Çözüm Yaklaşımı (TR)</label>
+          <textarea id="m-prj-solution" style="min-height:74px;">${escapeHtml(p.solution || '')}</textarea>
+        </div>
+        <div class="field">
+          <label for="m-prj-outcome">Sonuç / Kazanım (TR)</label>
+          <textarea id="m-prj-outcome" style="min-height:74px;">${escapeHtml(p.outcome || '')}</textarea>
+        </div>
       </div>
       <div class="form-row-3">
         <div class="field">
@@ -1855,16 +1897,22 @@ function openProjectFormModal(project) {
       </label>
     `,
     async () => {
+      const cover = document.getElementById('m-prj-cover').value.trim();
       const payload = {
         title: document.getElementById('m-prj-title').value.trim(),
         titleEn: document.getElementById('m-prj-title-en').value.trim(),
         category: document.getElementById('m-prj-cat').value.trim(),
         categoryEn: document.getElementById('m-prj-cat-en').value.trim(),
-        coverImage: document.getElementById('m-prj-cover').value.trim(),
+        stage: document.getElementById('m-prj-stage').value,
+        coverImage: cover,
+        gallery: draftGallery.length ? draftGallery : (cover ? [cover] : []),
         summary: document.getElementById('m-prj-summary').value.trim(),
         summaryEn: document.getElementById('m-prj-summary-en').value.trim(),
         description: document.getElementById('m-prj-desc').value.trim(),
         descriptionEn: document.getElementById('m-prj-desc-en').value.trim(),
+        challenge: document.getElementById('m-prj-challenge').value.trim(),
+        solution: document.getElementById('m-prj-solution').value.trim(),
+        outcome: document.getElementById('m-prj-outcome').value.trim(),
         client: document.getElementById('m-prj-client').value.trim(),
         year: document.getElementById('m-prj-year').value.trim(),
         status: document.getElementById('m-prj-status').value,
@@ -1885,8 +1933,29 @@ function openProjectFormModal(project) {
       }
       closeEditorModal();
       renderSection();
-    }
+    },
+    'Kaydet',
+    true
   );
+
+  function renderGalleryEditor() {
+    const holder = document.getElementById('m-prj-gallery-list');
+    holder.innerHTML = draftGallery.length
+      ? draftGallery.map((url, idx) => `
+          <div style="position:relative;width:82px;height:52px;border-radius:8px;overflow:hidden;border:1px solid var(--border);">
+            <img src="${escapeHtml(safeUrl(url))}" alt="" style="width:100%;height:100%;object-fit:cover;display:block;">
+            <button type="button" data-gal-rm="${idx}" style="position:absolute;top:2px;right:2px;width:18px;height:18px;border:none;border-radius:50%;background:rgba(0,0,0,0.75);color:#fff;font-size:11px;cursor:pointer;line-height:1;">×</button>
+          </div>
+        `).join('')
+      : '<span style="font-size:0.8rem;color:var(--text-muted);">Kapak görseli varsayılan olarak kullanılır.</span>';
+    holder.querySelectorAll('[data-gal-rm]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        draftGallery.splice(Number(btn.dataset.galRm), 1);
+        renderGalleryEditor();
+      });
+    });
+  }
+  renderGalleryEditor();
 
   document.getElementById('m-prj-cover').addEventListener('input', (e) => {
     const u = safeUrl(e.target.value);
@@ -1899,10 +1968,28 @@ function openProjectFormModal(project) {
       const url = await uploadImageFile(file);
       document.getElementById('m-prj-cover').value = url;
       document.getElementById('m-prj-preview').src = url;
+      if (!draftGallery.includes(url)) draftGallery.unshift(url);
+      renderGalleryEditor();
       toast('Kapak görseli yüklendi.');
     } catch (err) {
       toast(err.message, 'error');
     }
+  });
+  document.getElementById('m-prj-gallery-file').addEventListener('change', async (e) => {
+    const files = [...(e.target.files || [])];
+    if (!files.length) return;
+    for (const file of files) {
+      if (draftGallery.length >= 8) break;
+      try {
+        const url = await uploadImageFile(file);
+        if (url && !draftGallery.includes(url)) draftGallery.push(url);
+      } catch (err) {
+        toast(err.message, 'error');
+      }
+    }
+    renderGalleryEditor();
+    toast('Galeri güncellendi.');
+    e.target.value = '';
   });
 }
 

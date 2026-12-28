@@ -8,6 +8,22 @@ let activeBlogCategory = 'Tümü';
 let selectedBookingDate = '';
 let selectedBookingSlot = '';
 let currentOpenPost = null;
+let currentGallery = [];
+let currentGalleryIdx = 0;
+
+const STAGE_LABELS = {
+  tr: { live: 'Yayında', in_progress: 'Geliştiriliyor', planned: 'Planlanıyor' },
+  en: { live: 'Live', in_progress: 'In Progress', planned: 'Planned' }
+};
+
+const SCOPE_OPTIONS = [
+  { id: 'web', tr: 'Web Sitesi / Vitrin', en: 'Website / Showcase', minW: 1, maxW: 2, type: 'Web Geliştirme' },
+  { id: 'portal', tr: 'Yönetim Portalı (CMS)', en: 'Admin CMS Portal', minW: 1, maxW: 2, type: 'Web Geliştirme' },
+  { id: 'automation', tr: 'Otomasyon / Planlama Sistemi', en: 'Automation / Scheduling', minW: 2, maxW: 3, type: 'Web Geliştirme' },
+  { id: 'i18n', tr: 'Çift Dil (TR / EN)', en: 'Bilingual (TR / EN)', minW: 0.5, maxW: 1, type: 'Web Geliştirme' },
+  { id: 'notify', tr: 'Telegram / WhatsApp Bildirim', en: 'Telegram / WhatsApp Alerts', minW: 0.5, maxW: 1, type: 'Teknik Danışmanlık' },
+  { id: 'mobile', tr: 'iPhone Mobil Yönetim (/app)', en: 'iPhone Companion App (/app)', minW: 1, maxW: 1.5, type: 'Web Geliştirme' }
+];
 
 const UI_STRINGS = {
   tr: {
@@ -48,7 +64,16 @@ const UI_STRINGS = {
     bookingLoading: 'Müsaitlik yükleniyor…',
     noSlots: 'Seçilen gün için uygun saat yok.',
     bookingOk: 'Randevu talebiniz alındı! Onay sonrası e-posta ile bilgilendirileceksiniz.',
-    pickDateAndSlot: 'Lütfen bir gün ve saat dilimi seçin.'
+    pickDateAndSlot: 'Lütfen bir gün ve saat dilimi seçin.',
+    challenge: 'Sorun / İhtiyaç',
+    solution: 'Çözüm Yaklaşımı',
+    outcome: 'Sonuç / Kazanım',
+    calcTitle: 'Hızlı Proje Kapsam Hesaplayıcı',
+    calcSub: 'İhtiyacınız olan modülleri işaretleyin; tahmini süreyi görüp formu tek tıkla doldurun.',
+    calcEst: 'Tahmini süre:',
+    calcWeeks: 'hafta',
+    calcApply: 'Bu Kapsamla Formu Doldur',
+    calcPickOne: 'En az bir modül seçerek tahmini süre görebilirsiniz.'
   },
   en: {
     all: 'All',
@@ -88,7 +113,16 @@ const UI_STRINGS = {
     bookingLoading: 'Checking availability…',
     noSlots: 'No available time slots for this day.',
     bookingOk: 'Booking request received! You will be contacted once confirmed.',
-    pickDateAndSlot: 'Please select both a date and a time slot.'
+    pickDateAndSlot: 'Please select both a date and a time slot.',
+    challenge: 'Challenge',
+    solution: 'Solution',
+    outcome: 'Outcome',
+    calcTitle: 'Quick Project Scope Calculator',
+    calcSub: 'Select the modules you need to estimate duration and prefill the contact form.',
+    calcEst: 'Estimated timeline:',
+    calcWeeks: 'weeks',
+    calcApply: 'Prefill Form with Scope',
+    calcPickOne: 'Select at least one module to see an estimate.'
   }
 };
 
@@ -219,13 +253,25 @@ function sendTrack(type, id = '', label = '') {
 function applyThemeAndSeo(settings) {
   const html = document.documentElement;
   const th = settings.theme || {};
+  let savedTheme = null;
+  try { savedTheme = localStorage.getItem('site_theme'); } catch { /* ignore */ }
+  const mode = (savedTheme === 'light' || savedTheme === 'dark')
+    ? savedTheme
+    : (th.mode === 'light' ? 'light' : 'dark');
   html.lang = currentLang;
-  html.dataset.theme = th.mode === 'light' ? 'light' : 'dark';
+  html.dataset.theme = mode;
   html.dataset.accent = th.accent || 'indigo';
   html.dataset.font = th.fontPair || 'modern';
   html.dataset.radius = th.radius || 'rounded';
   html.dataset.cardStyle = th.cardStyle || 'solid';
   html.dataset.bgPattern = th.bgPattern || 'glow';
+
+  const iconEl = document.getElementById('visitor-theme-icon');
+  if (iconEl) {
+    iconEl.innerHTML = mode === 'dark'
+      ? '<circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>'
+      : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>';
+  }
 
   if (th.accent === 'custom' && /^#[0-9a-f]{6}$/i.test(th.customColor || '')) {
     const rgb = hexToRgb(th.customColor);
@@ -657,10 +703,34 @@ function buildContactSection(sec, settings) {
     .map((bo) => `<option value="${escapeHtml(bo)}">${escapeHtml(bo)}</option>`)
     .join('');
 
+  const calcHtml = settings.calculator?.enabled !== false ? `
+    <div class="scope-calculator" id="scope-calculator">
+      <div class="scope-calc-head">
+        <div>
+          <h3 style="margin-bottom:4px;">${escapeHtml(t('calcTitle'))}</h3>
+          <p style="color:var(--text-secondary);font-size:0.9rem;">${escapeHtml(t('calcSub'))}</p>
+        </div>
+      </div>
+      <div class="scope-calc-chips" id="scope-calc-chips">
+        ${SCOPE_OPTIONS.map((opt) => `
+          <label class="scope-chip">
+            <input type="checkbox" value="${escapeHtml(opt.id)}">
+            <span>${escapeHtml(currentLang === 'en' ? opt.en : opt.tr)}</span>
+          </label>
+        `).join('')}
+      </div>
+      <div class="scope-calc-footer">
+        <div class="scope-estimate" id="scope-estimate">${escapeHtml(t('calcPickOne'))}</div>
+        <button type="button" class="btn btn-primary btn-sm" id="scope-apply-btn" disabled>${escapeHtml(t('calcApply'))}</button>
+      </div>
+    </div>
+  ` : '';
+
   return `
     <section class="section" id="${escapeHtml(sec.anchor || 'iletisim')}">
       <div class="container">
         ${sectionHeaderHtml(sec)}
+        ${calcHtml}
         <div class="contact-layout">
           <div class="contact-card">
             <h3>${escapeHtml(pick(c.cardTitle, settings.en?.contact?.cardTitle) || 'Doğrudan İletişim')}</h3>
@@ -811,11 +881,14 @@ function renderProjectsContent(projects) {
   grid.innerHTML = filtered.map((p) => {
     const img = safeUrl(p.coverImage) || '/assets/project-1.svg';
     const tags = (p.tags || []).slice(0, 4).map((tg) => `<span class="tag">${escapeHtml(tg)}</span>`).join('');
+    const stageKey = p.stage === 'in_progress' || p.stage === 'planned' ? p.stage : 'live';
+    const stageLbl = STAGE_LABELS[currentLang]?.[stageKey] || STAGE_LABELS.tr[stageKey];
     return `
       <article class="project-card" data-project-id="${escapeHtml(p.id)}" tabindex="0" role="button">
         <div class="project-cover">
           <img src="${escapeHtml(img)}" alt="${escapeHtml(pick(p.title, p.titleEn))}" loading="lazy">
           ${p.featured ? `<span class="project-featured-tag">${escapeHtml(t('featured'))}</span>` : ''}
+          <span class="project-stage-badge ${stageKey}">${escapeHtml(stageLbl)}</span>
         </div>
         <div class="project-body">
           <div class="project-meta">
@@ -895,17 +968,80 @@ function renderBlogContent(posts) {
   });
 }
 
+function showGallerySlide(idx) {
+  if (!currentGallery.length) return;
+  currentGalleryIdx = (idx + currentGallery.length) % currentGallery.length;
+  document.getElementById('modal-project-img').src = currentGallery[currentGalleryIdx];
+  document.querySelectorAll('#modal-project-gallery .modal-thumb').forEach((btn, i) => {
+    btn.classList.toggle('active', i === currentGalleryIdx);
+  });
+}
+
 function openProjectModal(project) {
   document.getElementById('lbl-modal-client').textContent = t('client');
   document.getElementById('lbl-modal-year').textContent = t('year');
   document.getElementById('lbl-modal-cat').textContent = t('category');
-  document.getElementById('modal-project-img').src = safeUrl(project.coverImage) || '/assets/project-1.svg';
+
+  const rawList = Array.isArray(project.gallery) && project.gallery.length
+    ? project.gallery
+    : [project.coverImage];
+  currentGallery = [...new Set(rawList.map((u) => safeUrl(u)).filter(Boolean))];
+  if (!currentGallery.length) currentGallery = ['/assets/project-1.svg'];
+  currentGalleryIdx = 0;
+
+  const hasMulti = currentGallery.length > 1;
+  document.getElementById('modal-gallery-prev').hidden = !hasMulti;
+  document.getElementById('modal-gallery-next').hidden = !hasMulti;
+  const thumbsEl = document.getElementById('modal-project-gallery');
+  thumbsEl.hidden = !hasMulti;
+  thumbsEl.innerHTML = hasMulti
+    ? currentGallery.map((url, i) => `
+        <button type="button" class="modal-thumb ${i === 0 ? 'active' : ''}" data-thumb-idx="${i}">
+          <img src="${escapeHtml(url)}" alt="Görsel ${i + 1}">
+        </button>
+      `).join('')
+    : '';
+  thumbsEl.querySelectorAll('[data-thumb-idx]').forEach((btn) => {
+    btn.addEventListener('click', () => showGallerySlide(Number(btn.dataset.thumbIdx)));
+  });
+
+  document.getElementById('modal-project-img').src = currentGallery[0];
   document.getElementById('modal-project-category').textContent = pick(project.category, project.categoryEn);
+
+  const stageKey = project.stage === 'in_progress' || project.stage === 'planned' ? project.stage : 'live';
+  const stageEl = document.getElementById('modal-project-stage');
+  stageEl.className = `project-stage-badge inline ${stageKey}`;
+  stageEl.textContent = STAGE_LABELS[currentLang]?.[stageKey] || STAGE_LABELS.tr[stageKey];
+  stageEl.hidden = false;
+
   document.getElementById('modal-project-title').textContent = pick(project.title, project.titleEn);
   document.getElementById('modal-project-client').textContent = project.client || '—';
   document.getElementById('modal-project-year').textContent = project.year || '—';
   document.getElementById('modal-project-cat-val').textContent = pick(project.category, project.categoryEn);
   document.getElementById('modal-project-desc').textContent = pick(project.description || project.summary, project.descriptionEn || project.summaryEn);
+
+  const challenge = pick(project.challenge, project.challengeEn);
+  const solution = pick(project.solution, project.solutionEn);
+  const outcome = pick(project.outcome, project.outcomeEn);
+  const csEl = document.getElementById('modal-project-casestudy');
+  const csBlocks = [
+    challenge ? { label: t('challenge'), text: challenge } : null,
+    solution ? { label: t('solution'), text: solution } : null,
+    outcome ? { label: t('outcome'), text: outcome } : null
+  ].filter(Boolean);
+  if (csBlocks.length) {
+    csEl.hidden = false;
+    csEl.innerHTML = csBlocks.map((b) => `
+      <div class="case-study-box">
+        <div class="case-study-label">${escapeHtml(b.label)}</div>
+        <div class="case-study-text">${escapeHtml(b.text)}</div>
+      </div>
+    `).join('');
+  } else {
+    csEl.hidden = true;
+    csEl.innerHTML = '';
+  }
+
   document.getElementById('modal-project-tags').innerHTML = (project.tags || []).map((tg) => `<span class="tag">${escapeHtml(tg)}</span>`).join('');
 
   const links = [];
@@ -1112,9 +1248,90 @@ function bindContactForm(settings) {
   });
 }
 
+function bindScopeCalculator() {
+  const wrap = document.getElementById('scope-calculator');
+  if (!wrap) return;
+  const estEl = document.getElementById('scope-estimate');
+  const applyBtn = document.getElementById('scope-apply-btn');
+  const boxes = [...wrap.querySelectorAll('input[type="checkbox"]')];
+
+  const getSelected = () => SCOPE_OPTIONS.filter((opt) => boxes.some((b) => b.checked && b.value === opt.id));
+  const update = () => {
+    boxes.forEach((b) => b.closest('.scope-chip')?.classList.toggle('selected', b.checked));
+    const sel = getSelected();
+    if (!sel.length) {
+      estEl.textContent = t('calcPickOne');
+      applyBtn.disabled = true;
+      return;
+    }
+    const minW = Math.max(1, Math.round(sel.reduce((s, x) => s + x.minW, 0)));
+    const maxW = Math.max(minW + 1, Math.ceil(sel.reduce((s, x) => s + x.maxW, 0)));
+    estEl.innerHTML = `${escapeHtml(t('calcEst'))} <strong>${minW}–${maxW} ${escapeHtml(t('calcWeeks'))}</strong> (${sel.length} modül)`;
+    applyBtn.disabled = false;
+  };
+  boxes.forEach((b) => b.addEventListener('change', update));
+  applyBtn.addEventListener('click', () => {
+    const sel = getSelected();
+    if (!sel.length) return;
+    const minW = Math.max(1, Math.round(sel.reduce((s, x) => s + x.minW, 0)));
+    const maxW = Math.max(minW + 1, Math.ceil(sel.reduce((s, x) => s + x.maxW, 0)));
+    const form = document.getElementById('contact-form');
+    if (!form) return;
+    const labels = sel.map((x) => `- ${currentLang === 'en' ? x.en : x.tr}`).join('\n');
+    form.message.value = currentLang === 'en'
+      ? `Selected scope (${minW}–${maxW} weeks):\n${labels}\n\nProject details: `
+      : `Seçtiğim proje kapsamı (${minW}–${maxW} hafta tahmini):\n${labels}\n\nKısa proje notum: `;
+    form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    form.name.focus();
+  });
+}
+
+function renderChromeWidgets(settings) {
+  // Announcement Bar
+  const annBar = document.getElementById('announcement-bar');
+  const annText = pick(settings.announcement?.text, settings.announcement?.textEn);
+  if (settings.announcement?.enabled && annText) {
+    document.getElementById('announcement-text').textContent = annText;
+    const annLink = document.getElementById('announcement-link');
+    const url = safeUrl(settings.announcement?.url, true);
+    if (url) {
+      annLink.href = url;
+      annLink.hidden = false;
+    } else {
+      annLink.hidden = true;
+    }
+    annBar.hidden = false;
+  } else {
+    annBar.hidden = true;
+  }
+
+  // Maintenance screen
+  const maint = document.getElementById('maintenance-overlay');
+  if (settings.maintenance?.enabled && !isPreview) {
+    document.getElementById('maintenance-title').textContent = settings.maintenance.title || 'Kısa Bakım Çalışması';
+    document.getElementById('maintenance-message').textContent = settings.maintenance.message || '';
+    maint.hidden = false;
+  } else {
+    maint.hidden = true;
+  }
+
+  // Floating WhatsApp quick contact button
+  const waBtn = document.getElementById('floating-whatsapp');
+  const digits = String(settings.whatsapp?.phone || '').replace(/\D/g, '');
+  if (settings.whatsapp?.enabled && digits.length >= 10) {
+    const msg = encodeURIComponent(settings.whatsapp.message || 'Merhaba Emre, bir proje hakkında görüşmek istiyorum.');
+    waBtn.href = `https://wa.me/${digits}?text=${msg}`;
+    document.getElementById('floating-whatsapp-label').textContent = settings.whatsapp.label || 'WhatsApp';
+    waBtn.hidden = false;
+  } else {
+    waBtn.hidden = true;
+  }
+}
+
 function renderSite() {
   if (!siteData) return;
   applyThemeAndSeo(siteData.settings);
+  renderChromeWidgets(siteData.settings);
   renderHeader(siteData.settings);
 
   const container = document.getElementById('site-sections');
@@ -1141,6 +1358,7 @@ function renderSite() {
   renderProjectsContent(siteData.projects || []);
   renderBlogContent(siteData.posts || []);
   bindBookingWidget(siteData.settings);
+  bindScopeCalculator();
   bindContactForm(siteData.settings);
   renderFooter(siteData.settings);
 
@@ -1163,6 +1381,15 @@ function setupGlobalEvents() {
       renderSite();
     });
   });
+
+  document.getElementById('visitor-theme-toggle')?.addEventListener('click', () => {
+    const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+    try { localStorage.setItem('site_theme', next); } catch { /* ignore */ }
+    if (siteData?.settings) applyThemeAndSeo(siteData.settings);
+  });
+
+  document.getElementById('modal-gallery-prev')?.addEventListener('click', () => showGallerySlide(currentGalleryIdx - 1));
+  document.getElementById('modal-gallery-next')?.addEventListener('click', () => showGallerySlide(currentGalleryIdx + 1));
 
   document.getElementById('modal-close').addEventListener('click', closeModals);
   document.getElementById('post-modal-close').addEventListener('click', closeModals);

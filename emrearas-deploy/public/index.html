@@ -2,11 +2,12 @@
 <html lang="tr" data-theme="dark" data-accent="indigo" data-font="modern" data-radius="rounded" data-card-style="solid" data-bg-pattern="glow">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Emre Aras — Portföy &amp; Kişisel Marka</title>
-  <meta name="description" content="Emre Aras kişisel portföy ve proje vitrini.">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#090b10">
+  <!-- SEO_META -->
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
   <link rel="shortcut icon" href="/assets/favicon.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&family=Playfair+Display:wght@600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
@@ -16,6 +17,13 @@
 <body>
   <div class="site-shell">
     <div class="ambient-glow" aria-hidden="true"></div>
+
+    <div class="announcement-bar" id="announcement-bar" hidden>
+      <div class="container announcement-inner">
+        <span id="announcement-text"></span>
+        <a href="#" id="announcement-link" class="announcement-link" hidden>İncele →</a>
+      </div>
+    </div>
 
     <header class="site-header">
       <div class="container header-inner">
@@ -27,6 +35,15 @@
         <nav class="nav-links" id="nav-links" aria-label="Ana menü"></nav>
 
         <div class="header-actions">
+          <button type="button" class="theme-switch-btn" id="visitor-theme-toggle" aria-label="Temayı değiştir" title="Koyu / Aydınlık Tema">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" id="visitor-theme-icon">
+              <circle cx="12" cy="12" r="5"></circle>
+              <line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line>
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+              <line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line>
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+            </svg>
+          </button>
           <div class="lang-switcher" id="lang-switcher" hidden>
             <button type="button" class="lang-btn active" data-lang="tr">TR</button>
             <button type="button" class="lang-btn" data-lang="en">EN</button>
@@ -73,6 +90,8 @@
     <div class="modal-panel">
       <div class="modal-cover">
         <img id="modal-project-img" src="/assets/project-1.svg" alt="">
+        <button type="button" class="modal-gallery-nav prev" id="modal-gallery-prev" aria-label="Önceki görsel" hidden>‹</button>
+        <button type="button" class="modal-gallery-nav next" id="modal-gallery-next" aria-label="Sonraki görsel" hidden>›</button>
         <button type="button" class="modal-close" id="modal-close" aria-label="Kapat">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <line x1="18" y1="6" x2="6" y2="18"></line>
@@ -80,8 +99,12 @@
           </svg>
         </button>
       </div>
+      <div class="modal-gallery-thumbs" id="modal-project-gallery" hidden></div>
       <div class="modal-content">
-        <span class="eyebrow" id="modal-project-category"></span>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px;">
+          <span class="eyebrow" id="modal-project-category" style="margin-bottom:0;"></span>
+          <span class="project-stage-badge" id="modal-project-stage" hidden></span>
+        </div>
         <h2 id="modal-project-title"></h2>
         <div class="modal-meta-grid">
           <div>
@@ -98,6 +121,7 @@
           </div>
         </div>
         <p class="modal-description" id="modal-project-desc"></p>
+        <div class="case-study-grid" id="modal-project-casestudy" hidden></div>
         <div class="tag-list" id="modal-project-tags"></div>
         <div class="modal-actions" id="modal-project-links"></div>
       </div>
@@ -128,6 +152,24 @@
           <button type="button" class="btn btn-ghost" id="copy-post-link-btn">Bağlantıyı Kopyala</button>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- Floating WhatsApp Quick Contact -->
+  <a href="#" target="_blank" rel="noopener noreferrer" class="floating-whatsapp" id="floating-whatsapp" aria-label="WhatsApp ile yaz" hidden>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z"/>
+    </svg>
+    <span id="floating-whatsapp-label">WhatsApp</span>
+  </a>
+
+  <!-- Maintenance Mode Screen -->
+  <div class="maintenance-screen" id="maintenance-overlay" hidden>
+    <div class="maintenance-card">
+      <img src="/assets/logo-ea.svg" alt="EA" style="width:64px;height:64px;border-radius:18px;margin:0 auto 20px;">
+      <h1 id="maintenance-title">Kısa Bakım Çalışması</h1>
+      <p id="maintenance-message">Sitemiz şu an güncelleniyor. Çok yakında tekrar yayındayız.</p>
+      <a href="/portal" class="btn btn-ghost btn-sm" style="margin-top:20px;">Yönetici Girişi</a>
     </div>
   </div>
 

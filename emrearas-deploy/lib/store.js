@@ -21,6 +21,7 @@ export const ALLOWED_RADII = new Set(['sharp', 'rounded', 'pill']);
 export const ALLOWED_CARD_STYLES = new Set(['solid', 'glass', 'bordered']);
 export const ALLOWED_BG_PATTERNS = new Set(['glow', 'grid', 'dots', 'minimal']);
 export const ALLOWED_PROJECT_STATUS = new Set(['published', 'draft']);
+export const ALLOWED_PROJECT_STAGES = new Set(['live', 'in_progress', 'planned']);
 export const ALLOWED_POST_STATUS = new Set(['published', 'draft']);
 export const ALLOWED_MESSAGE_STATUS = new Set(['new', 'read', 'replied', 'archived']);
 export const ALLOWED_BOOKING_STATUS = new Set(['pending', 'confirmed', 'cancelled', 'completed']);
@@ -379,6 +380,57 @@ export function createDefaultSections() {
       descriptionEn: 'End-to-end product development or focused technical consulting packages.'
     },
     {
+      id: 'sec_process',
+      type: 'custom_cards',
+      builtin: false,
+      visible: true,
+      anchor: 'surec',
+      eyebrow: 'Çalışma Süreci',
+      eyebrowEn: 'Workflow',
+      title: 'Nasıl Çalışıyorum?',
+      titleEn: 'How I Work',
+      description: 'Fikirden canlı yayına kadar şeffaf ve adım adım ilerleyen geliştirme akışı.',
+      descriptionEn: 'A transparent, step-by-step delivery workflow from discovery to launch.',
+      items: [
+        {
+          id: 'prc_1',
+          subtitle: '01 · Keşif & Kapsam',
+          title: 'İhtiyaç Analizi',
+          text: 'Hedefi, kullanıcı akışını ve teknik gereksinimleri netleştirip yazılı bir yol haritası çıkarıyorum.',
+          image: '',
+          url: '',
+          urlLabel: ''
+        },
+        {
+          id: 'prc_2',
+          subtitle: '02 · Tasarım & Akış',
+          title: 'Arayüz & Prototip',
+          text: 'Sade, mobil uyumlu ve hızlı kullanılan ekran yapısını kodlamadan önce birlikte onaylıyoruz.',
+          image: '',
+          url: '',
+          urlLabel: ''
+        },
+        {
+          id: 'prc_3',
+          subtitle: '03 · Geliştirme & Test',
+          title: 'Temiz Kod & Otomasyon',
+          text: 'Güvenli, bakımı kolay altyapıyla sistemi kurup masaüstü ve mobil cihazlarda test ediyorum.',
+          image: '',
+          url: '',
+          urlLabel: ''
+        },
+        {
+          id: 'prc_4',
+          subtitle: '04 · Canlı Yayın & Destek',
+          title: 'Yayın & Takip',
+          text: 'Canlıya alma, analitik kurulumu, mobil yönetim erişimi ve teslim sonrası destek sağlıyorum.',
+          image: '',
+          url: '',
+          urlLabel: ''
+        }
+      ]
+    },
+    {
       id: 'sec_blog',
       type: 'blog',
       builtin: true,
@@ -431,6 +483,41 @@ export function createDefaultSections() {
       descriptionEn: 'Pick a suitable day and time slot to request an online intro call.'
     },
     {
+      id: 'sec_faq',
+      type: 'custom_faq',
+      builtin: false,
+      visible: true,
+      anchor: 'sss',
+      eyebrow: 'Merak Edilenler',
+      eyebrowEn: 'FAQ',
+      title: 'Sıkça Sorulan Sorular',
+      titleEn: 'Frequently Asked Questions',
+      description: 'Çalışma şeklim, teslim süreci ve destek kapsamı hakkında kısa yanıtlar.',
+      descriptionEn: 'Quick answers about workflow, timelines, and post-launch support.',
+      items: [
+        {
+          id: 'faq_1',
+          question: 'Bir web sitesi veya otomasyon projesi ne kadar sürede teslim edilir?',
+          answer: 'Kapsama göre tanıtım sitesi ve portföy projeleri genellikle 1–2 hafta, özel yönetim paneli veya otomasyon sistemleri 3–6 hafta içinde tamamlanır.'
+        },
+        {
+          id: 'faq_2',
+          question: 'Site içeriğini kendim güncelleyebilir miyim?',
+          answer: 'Evet. Kurduğum her dinamik sitede metinleri, görselleri, projeleri ve görünürlüğü kod yazmadan güncelleyebileceğiniz sade bir yönetim portalı bulunur.'
+        },
+        {
+          id: 'faq_3',
+          question: 'Site ve yönetim paneli telefonumda sorunsuz çalışır mı?',
+          answer: 'Tüm arayüzler mobil öncelikli tasarlanır. Ayrıca iPhone’da doğrudan ana ekrana eklenebilen özel mobil yönetim uygulaması (/app) ile anlık müdahale edilebilir.'
+        },
+        {
+          id: 'faq_4',
+          question: 'Yayın sonrasında teknik destek sağlıyor musunuz?',
+          answer: 'Evet. Teslim sonrasında hata düzeltme, küçük içerik düzenlemeleri ve performans takibi için destek vermeye devam ediyorum.'
+        }
+      ]
+    },
+    {
       id: 'sec_contact',
       type: 'contact',
       builtin: true,
@@ -451,134 +538,124 @@ export function createSeedPosts() {
   const isoAgo = (days) => new Date(now.getTime() - days * 86400000).toISOString();
   return [
     {
-      id: 'post_tasarim_sistemi',
-      slug: 'tasarim-sistemi-kurarken-5-kritik-ilke',
-      title: 'Tasarım Sistemi Kurarken 5 Kritik İlke',
-      titleEn: '5 Critical Principles for Building a Design System',
-      excerpt: 'Büyüyen ürün ekiplerinde hızı ve tutarlılığı koruyan ölçeklenebilir bir bileşen dili nasıl kurulur?',
-      excerptEn: 'How growing product teams build scalable component languages that preserve speed and consistency.',
-      content: `Bir tasarım sistemi yalnızca renk paleti ve buton setinden ibaret değildir; ekiplerin ortak konuşma dilidir.
+      id: 'post_nos_mimarisi',
+      slug: 'nos-nobet-olusturma-sistemi-adil-dagilim-mimarisi',
+      title: 'NOS Nöbet Oluşturma Sisteminde Adil Dağılım Mimarisi',
+      titleEn: 'Fair Shift Distribution Architecture in NOS',
+      excerpt: 'Nöbet çizelgesi hazırlarken çakışmaları önleyen ve iş yükünü dengeli dağıtan otomasyon yaklaşımım.',
+      excerptEn: 'How I designed a rule-driven scheduling engine that prevents conflicts and balances shifts fairly.',
+      content: `Nöbet çizelgesini elle hazırlamak hem zaman alır hem de hafta sonu veya ardışık gün çakışmaları yüzünden kolayca hata üretir.
 
-## 1. Önce Token Mimarisi
-Renkleri, boşlukları ve yazı boyutlarını doğrudan bileşenlere yazmak yerine **anlamsal tokenlar** kullanın. Böylece karanlık/aydınlık tema geçişi tek bir katmandan yönetilir.
+## 1. Kural ve Kısıt Katmanı
+**NOS — Nöbet Oluşturma Sistemi** üzerinde çalışırken önce tüm zorunlu kuralları netleştirdik:
+- Aynı kişinin uygunsuz veya izinli güne atanmaması
+- Hafta içi ve hafta sonu nöbet sayılarının dengeli tutulması
+- Ardışık gün dinlenme aralıklarının korunması
 
-## 2. Küçük Başlayın, Gerçek İhtiyaçla Büyütün
-İlk günden 80 bileşen tasarlamak yerine üründe en sık kullanılan 8–10 çekirdek bileşeni mükemmel hale getirin.
+## 2. Çakışma Önleme ve Önceliklendirme
+Her gün için aday listesi filtrelenir; toplam nöbet yükü en düşük ve son nöbetinden en uzun süre geçmiş kişi öncelikli seçilir.
 
-## 3. Erişilebilirliği Varsayılan Yapın
-- Kontrast oranlarını her zaman kontrol edin
-- Klavye ile gezinme ve odak halkalarını unutmayın
-- Anlamlı \`aria-label\` açıklamaları ekleyin
+## 3. İnsan Kontrolü ve Hızlı Müdahale
+Otomasyon nihai kararı kolaylaştırır ama operatöre son sözü bırakır: oluşturulan çizelge üzerinde elle düzeltme yapıldığında sistem kuralları yeniden doğrular.
 
-> İyi bir tasarım sistemi geliştiriciyi kısıtlamaz; tekrar eden karar yükünü ortadan kaldırarak yaratıcı alana yer açar.`,
-      contentEn: `A design system is more than a color palette and buttons — it is the shared language of your team.
+> İyi bir otomasyon aracı yalnızca hız kazandırmaz; hatayı en baştan imkânsız hale getirir.`,
+      contentEn: `Manual shift scheduling is slow and prone to conflicts across weekends and consecutive days.
 
-## 1. Start with Design Tokens
-Use **semantic tokens** for color, spacing, and typography so dark/light themes remain effortless to maintain.
+## 1. Rules & Constraints Layer
+When building **NOS**, core rules are separated clearly:
+- Respect leave and unavailable days
+- Balance weekday and weekend shift totals evenly
+- Preserve rest intervals between consecutive shifts
 
-## 2. Start Small and Grow from Real Needs
-Instead of shipping 80 components on day one, polish the 8–10 core primitives used across every screen.
+## 2. Fair Scoring
+For each open day, eligible candidates are ranked by lowest accumulated load and longest gap since their last duty.
 
-## 3. Make Accessibility Default
-- Check color contrast early
-- Support keyboard navigation and focus rings
-- Include meaningful \`aria-label\` attributes
-
-> Great design systems do not restrict engineers; they remove repetitive decisions.`,
-      category: 'Tasarım',
-      tags: ['Design System', 'UI/UX', 'Token'],
-      coverImage: '/assets/project-4.svg',
+## 3. Human Oversight
+Generated rosters remain editable while preserving real-time conflict validation.`,
+      category: 'Otomasyon',
+      tags: ['NOS', 'Otomasyon', 'Algoritma'],
+      coverImage: '/assets/project-nos.svg',
       readingTime: 3,
       status: 'published',
       featured: true,
       views: 0,
-      publishedAt: isoAgo(6),
-      createdAt: isoAgo(6),
-      updatedAt: isoAgo(6)
+      publishedAt: isoAgo(5),
+      createdAt: isoAgo(5),
+      updatedAt: isoAgo(5)
     },
     {
-      id: 'post_performans_rehberi',
-      slug: 'modern-web-uygulamalarinda-hiz-optimizasyonu',
-      title: 'Modern Web Uygulamalarında Hız Optimizasyonu',
-      titleEn: 'Speed Optimization in Modern Web Applications',
-      excerpt: 'Kullanıcıyı bekletmeyen, Core Web Vitals değerleri yüksek arayüzler için pratik kontrol listesi.',
-      excerptEn: 'A practical checklist for interfaces with fast load times and strong Core Web Vitals.',
-      content: `Hız, kullanıcı deneyiminin sessiz ama en belirleyici parçasıdır. Araştırmalar ilk açılış süresindeki her saniyelik gecikmenin dönüşümü düşürdüğünü gösteriyor.
+      id: 'post_sifir_bagimlilik_cms',
+      slug: 'sifir-bagimlilikla-kisisel-portfoy-ve-yonetim-portali',
+      title: 'Sıfır Bağımlılıkla Kendi Yönetim Portalımı Nasıl Kurdum?',
+      titleEn: 'Building a Zero-Dependency Portfolio & CMS Portal',
+      excerpt: 'Ağır frameworkler yerine yalnızca Node.js yerleşik modülleriyle hızlı, güvenli ve mobil uyumlu CMS tasarlamak.',
+      excerptEn: 'Designing a fast, secure, mobile-ready CMS using only native Node.js modules.',
+      content: `Kişisel bir portföy ve yönetim paneli için onlarca paket kurmak çoğu zaman gereksiz bakım yükü yaratır.
 
-## Görsel ve Font Stratejisi
-- Büyük görselleri \`WebP\` formatına dönüştürün
-- Ekran dışı görsellere \`loading="lazy"\` ekleyin
-- Yalnızca ihtiyaç duyulan font ağırlıklarını yükleyin
+## Neden Sıfır Bağımlılık?
+- Saniyeler içinde ayağa kalkan sade sunucu (\`node server.js\`)
+- \`node:crypto\` ile \`scrypt\` şifre özetleme ve \`HttpOnly\` oturum yönetimi
+- Güvenli \`escapeHtml\` ve URL doğrulama ile doğrudan kontrol
 
-## Gereksiz JavaScript Yükünü Azaltın
-Küçük etkileşimler için ağır kütüphaneler eklemek yerine modern tarayıcı API'larını ve hafif ES modüllerini tercih edin.
+## Tek Panelden Tam Hakimiyet
+Sayfa bölümleri, tema renkleri, TR/EN metinler, randevu takvimi, blog yazıları, gelen mesajlar ve gerçek zamanlı analitik aynı sade mimari üzerinde çalışıyor.
 
-## Algılanan Hız
-İçerik yüklenirken boş ekran yerine temiz bir iskelet yapı veya hızlı geçiş animasyonu kullanmak uygulamayı olduğundan çok daha akıcı hissettirir.`,
-      contentEn: `Performance is the quiet but decisive layer of great UX.
+## iPhone Üzerinden Anlık Kontrol
+Özel \`/app\` mobil uygulaması sayesinde bilgisayar başında olmadan da siteyi izlemek, bakım modunu açmak veya gelen taleplere yanıt vermek mümkün.`,
+      contentEn: `Shipping dozens of heavy packages for a personal portfolio often adds more maintenance burden than value.
 
-## Image & Font Strategy
-- Prefer modern \`WebP\` images
-- Add \`loading="lazy"\` for off-screen media
-- Only ship the font weights you actually use
+## Why Zero Dependencies?
+- Instant boot with native Node.js modules
+- \`scrypt\` password hashing via \`node:crypto\` and \`HttpOnly\` sessions
+- Strict HTML escaping and URL validation built in
 
-## Reduce Unnecessary JavaScript
-Reach for native browser APIs and lean ES modules before adding heavy dependencies.
-
-## Perceived Speed
-Clean loading states and snappy micro-transitions make applications feel instantaneous.`,
+## Mobile-First Control
+With the dedicated \`/app\` companion PWA, you can monitor visits and act on incoming leads straight from an iPhone.`,
       category: 'Mühendislik',
-      tags: ['Performans', 'Web', 'Frontend'],
+      tags: ['Node.js', 'CMS', 'Güvenlik'],
+      coverImage: '/assets/project-portal.svg',
+      readingTime: 3,
+      status: 'published',
+      featured: false,
+      views: 0,
+      publishedAt: isoAgo(12),
+      createdAt: isoAgo(12),
+      updatedAt: isoAgo(12)
+    },
+    {
+      id: 'post_upstash_bulut_kalicilik',
+      slug: 'render-ve-upstash-redis-ile-ucretsiz-bulut-kaliciligi',
+      title: 'Render ve Upstash Redis ile Ücretsiz Bulut Kalıcılığı',
+      titleEn: 'Free Cloud Persistence with Render & Upstash Redis',
+      excerpt: 'Ücretsiz barındırma ortamlarında yeniden başlatma sonrası veri ve görsellerin kaybolmasını nasıl önledim?',
+      excerptEn: 'Preventing data and uploaded media loss across free-tier container restarts using Upstash Redis REST API.',
+      content: `Ücretsiz bulut servislerinde diskler genellikle geçicidir; sunucu uyuduğunda veya güncellendiğinde yerel dosyalar sıfırlanabilir.
+
+## Çözüm: Hafif REST Tabanlı Bulut Katmanı
+Ekstra SDK kurmadan doğrudan **Upstash Redis REST API** ile iletişim kuran küçük bir \`lib/cloud.js\` modülü yazdım:
+- Tüm veritabanı değişiklikleri sıralı kuyrukla atomik olarak kaydedilir
+- Yüklenen görseller ve PDF dosyaları 360 KB parçalar halinde bulutta saklanır
+- Sunucu sıfırlansa bile açılışta veriler otomatik geri yüklenir
+
+## Sıfır Sahte Veri İlkesi
+Gerçek ziyaretçiler, tekil cihazlar ve yönlendirme kaynakları güvenilir biçimde biriksin diye kalıcılık katmanı uçtan uca otomatik testle doğrulandı.`,
+      contentEn: `Free hosting containers often have ephemeral filesystems that reset on every deploy or restart.
+
+## Solution: Lean REST Cloud Layer
+A tiny zero-dependency \`lib/cloud.js\` adapter syncs everything over the **Upstash Redis REST API**:
+- Serialized write queue keeps database state consistent
+- Uploaded images and PDFs are persisted in 360 KB chunks
+- Restarts recover all records and media automatically`,
+      category: 'Altyapı',
+      tags: ['Render', 'Upstash Redis', 'Bulut'],
       coverImage: '/assets/project-1.svg',
       readingTime: 2,
       status: 'published',
       featured: false,
       views: 0,
-      publishedAt: isoAgo(18),
-      createdAt: isoAgo(18),
-      updatedAt: isoAgo(18)
-    },
-    {
-      id: 'post_freelance_surec',
-      slug: 'fikirden-yayina-urun-gelistirme-surecim',
-      title: 'Fikirden Yayına Ürün Geliştirme Sürecim',
-      titleEn: 'My Product Process from Idea to Launch',
-      excerpt: 'Bir projeye başlarken keşif, tasarım, geliştirme ve teslim aşamalarını nasıl şeffaf yönetiyorum?',
-      excerptEn: 'How I run discovery, design, engineering, and launch transparently on client projects.',
-      content: `Başarılı bir dijital ürün tesadüf değil, net adımlarla ilerleyen şeffaf bir iş birliğinin sonucudur.
-
-## Hafta 1: Keşif ve Yol Haritası
-Hedef kitleyi, iş hedeflerini ve öncelikli ekranları netleştiririz. Kapsam ve zaman çizelgesi baştan yazılı olarak paylaşılır.
-
-## Hafta 2–3: Arayüz Tasarımı & Prototip
-Tıklanabilir prototiple akışı erken test eder, geri bildirimleri hızlıca uygularız.
-
-## Hafta 3–5: Geliştirme ve Yayına Alma
-Kodlama, mobil uyumluluk, hız testleri ve yönetim paneli kurulumu tamamlandıktan sonra proje canlıya alınır.
-
-> Her hafta sonu kısa bir canlı önizleme bağlantısı paylaşarak sürprizsiz bir süreç yürütüyorum.`,
-      contentEn: `Successful digital products come from clear milestones and transparent collaboration.
-
-## Week 1: Discovery & Roadmap
-We align on goals, audience, and core screens with a clear written timeline.
-
-## Weeks 2–3: UI Design & Prototype
-Interactive prototypes validate flows early before engineering begins.
-
-## Weeks 3–5: Engineering & Launch
-Responsive implementation, CMS setup, and performance checks bring the product live.
-
-> I share a live preview link every week so there are never surprises.`,
-      category: 'Süreç',
-      tags: ['Freelance', 'Ürün', 'İş Akışı'],
-      coverImage: '/assets/project-3.svg',
-      readingTime: 2,
-      status: 'published',
-      featured: false,
-      views: 0,
-      publishedAt: isoAgo(30),
-      createdAt: isoAgo(30),
-      updatedAt: isoAgo(30)
+      publishedAt: isoAgo(20),
+      createdAt: isoAgo(20),
+      updatedAt: isoAgo(20)
     }
   ];
 }
@@ -758,6 +835,34 @@ export function createSeedData(existingAuth = null) {
       en: createDefaultEnSettings(),
       booking: createDefaultBookingSettings(),
       cv: createDefaultCvSettings(),
+      whatsapp: {
+        enabled: true,
+        phone: '',
+        label: 'WhatsApp',
+        message: 'Merhaba Emre, bir proje hakkında görüşmek istiyorum.'
+      },
+      notifications: {
+        enabled: true,
+        telegramBotToken: '',
+        telegramChatId: '',
+        webhookUrl: '',
+        onContact: true,
+        onBooking: true
+      },
+      calculator: {
+        enabled: true
+      },
+      announcement: {
+        enabled: false,
+        text: '',
+        textEn: '',
+        url: ''
+      },
+      maintenance: {
+        enabled: false,
+        title: 'Kısa Bakım Çalışması',
+        message: 'Sitemiz şu an güncelleniyor. Çok yakında tekrar yayındayız.'
+      },
       seo: {
         title: 'Emre Aras — Ürün Tasarımcısı & Full-Stack Geliştirici',
         description:
@@ -782,16 +887,24 @@ export function createSeedData(existingAuth = null) {
         titleEn: 'NOS — Shift Scheduling System',
         category: 'Otomasyon Sistemi',
         categoryEn: 'Automation System',
+        stage: 'live',
         summary: 'Nöbet çizelgelerini adil, çakışmasız ve kurallara uygun biçimde otomatik oluşturan nöbet planlama ve otomasyon sistemi.',
         summaryEn: 'Automated shift scheduling system that generates fair, conflict-free duty rosters according to custom rules.',
         description:
           'Eczane ve ekip nöbet süreçlerindeki manuel planlama yükünü ortadan kaldırmak için geliştirilen otomasyon sistemi. Adil nöbet dağılımı, çakışma önleme kontrolleri, özel gün ve izin yönetimi ile hızlı, düzenli ve hatasız nöbet çizelgesi oluşturma imkânı sunar.',
         descriptionEn:
           'An automation system built to eliminate manual scheduling overhead in pharmacy and team shift planning. Supports fair distribution rules, conflict prevention checks, holiday and leave handling, and fast roster generation.',
+        challenge: 'Manuel nöbet listeleri hazırlamak saatler sürüyor; izin günleri, hafta sonu adaleti ve ardışık nöbet çakışmaları sık sık hataya yol açıyordu.',
+        challengeEn: 'Preparing shift schedules manually took hours and frequently caused conflicts with leaves, weekend fairness, and back-to-back duties.',
+        solution: 'Özel kısıt kurallarını ve denge puanlamasını kullanan otomatik dağıtım motoru ile çakışmasız, kontrol edilebilir ve hızlı planlama akışı kurgulandı.',
+        solutionEn: 'Built an automated distribution engine combining constraint rules and fairness scoring for fast, conflict-free roster generation.',
+        outcome: 'Planlama süresi dakikalara indi ve tüm ekipte dengeli, şeffaf bir nöbet dağılımı elde edildi.',
+        outcomeEn: 'Cut scheduling effort down to minutes while achieving a transparent, balanced distribution across the team.',
         client: 'Özel Geliştirme',
         year: '2026',
         tags: ['Nöbet Otomasyonu', 'Planlama Algoritması', 'Yazılım', 'Otomasyon'],
         coverImage: '/assets/project-nos.svg',
+        gallery: ['/assets/project-nos.svg'],
         liveUrl: '',
         repoUrl: '',
         featured: true,
@@ -804,72 +917,110 @@ export function createSeedData(existingAuth = null) {
         titleEn: 'Emre Aras — Portfolio & Admin Portal',
         category: 'Web Uygulaması',
         categoryEn: 'Web App',
-        summary: 'Sıfır dış bağımlılıkla geliştirilen, tam yetkili yönetim portalına, gerçek analitiğe, bloga ve randevu takvimine sahip kişisel web platformu.',
-        summaryEn: 'Zero-dependency personal web platform featuring a full-control CMS portal, real visitor analytics, blog, and booking calendar.',
+        stage: 'live',
+        summary: 'Sıfır dış bağımlılıkla geliştirilen, tam yetkili yönetim portalına, gerçek analitiğe, bloga, randevu takvimine ve iPhone uygulamasına sahip web platformu.',
+        summaryEn: 'Zero-dependency personal web platform with full-control CMS portal, real analytics, blog, booking calendar, and iPhone companion app.',
         description:
-          'Yalnızca yerleşik Node.js modülleriyle geliştirilen uçtan uca kişisel marka sitesi ve içerik yönetim sistemi (CMS). Canlı tema özelleştirme, TR/EN çift dil desteği, gerçek tekil ziyaretçi ve kaynak analitiği, sürükle-bırak bölüm sıralama, yazdırılabilir CV sayfası ve Upstash Redis bulut kalıcılığı içerir.',
+          'Yalnızca yerleşik Node.js modülleriyle geliştirilen uçtan uca kişisel marka sitesi ve içerik yönetim sistemi (CMS). Canlı tema özelleştirme, TR/EN çift dil desteği, gerçek tekil ziyaretçi ve kaynak analitiği, sürükle-bırak bölüm sıralama, yazdırılabilir CV sayfası, Telegram anlık bildirimleri, iPhone 11 mobil uygulaması (/app) ve Upstash Redis bulut kalıcılığı içerir.',
         descriptionEn:
-          'An end-to-end personal website and CMS built purely with native Node.js modules. Includes live theme customization, TR/EN bilingual support, real unique visitor & referrer analytics, drag-and-drop section ordering, printable CV page, and Upstash Redis cloud persistence.',
+          'An end-to-end personal website and CMS built purely with native Node.js modules. Includes live theme customization, TR/EN bilingual support, real unique visitor & referrer analytics, drag-and-drop section ordering, printable CV page, Telegram alerts, iPhone 11 companion app (/app), and Upstash Redis cloud persistence.',
+        challenge: 'Ağır framework bağımlılıkları olmadan hızlı, ücretsiz barındırılabilen ve telefondan bile anında yönetilebilen bir kişisel marka sistemi gerekiyordu.',
+        challengeEn: 'Needed a fast, free-to-host personal platform with zero heavy dependencies that could also be managed instantly from a phone.',
+        solution: 'Node.js yerleşik modülleriyle tek sunucu mimarisi, Upstash Redis REST kalıcılık katmanı, PWA tabanlı iPhone uygulaması (/app) ve Telegram bildirim entegrasyonu geliştirildi.',
+        solutionEn: 'Engineered a single-server architecture using native Node.js, Upstash Redis REST persistence, a standalone iPhone PWA (/app), and Telegram notifications.',
+        outcome: 'Tüm içerik, tasarım, randevu ve gelen talepler tek tıkla hem web portalından hem iPhone 11 üzerinden gerçek zamanlı yönetiliyor.',
+        outcomeEn: 'All content, themes, bookings, and leads are controlled in real time from both the web portal and iPhone 11.',
         client: 'Emre Aras',
         year: '2026',
-        tags: ['Node.js', 'Full-Stack', 'CMS Portal', 'Upstash Redis'],
+        tags: ['Node.js', 'Full-Stack', 'CMS Portal', 'iOS PWA'],
         coverImage: '/assets/project-portal.svg',
+        gallery: ['/assets/project-portal.svg'],
         liveUrl: 'https://emrearas-6y9q.onrender.com',
         repoUrl: 'https://github.com/arasemreo/emrearas',
         featured: true,
         status: 'published',
         createdAt: isoAgo(1)
+      },
+      {
+        id: 'prj_aras_ai',
+        title: 'Aras AI — Teknoloji & Müşteri Platformu',
+        titleEn: 'Aras AI — Tech & Client Platform',
+        category: 'Web Uygulaması',
+        categoryEn: 'Web App',
+        stage: 'in_progress',
+        summary: 'Hizmet tanıtımı, bilgi bankası, AI destek asistanı, müşteri portalı ve admin paneli barındıran aktif geliştirme aşamasındaki web platformu.',
+        summaryEn: 'Full-stack technology platform prototype combining services, knowledge base, AI support assistant, client portal, and admin panel.',
+        description:
+          'React 19, Express ve SQLite altyapısıyla geliştirilen çok modüllü web platformu prototipi. Kurumsal hizmet sayfaları, etkileşimli AI asistan bileşeni, müşteri talep portalı ve yönetim paneli ekranları üzerinde aktif geliştirme devam ediyor.',
+        descriptionEn:
+          'A multi-module web platform prototype powered by React 19, Express, and SQLite. Features service pages, an interactive AI assistant widget, client portal, and admin dashboard under active development.',
+        challenge: 'Hizmet tanıtımı, müşteri destek talepleri ve içerik yönetimini tek modern arayüz altında toplamak.',
+        challengeEn: 'Unify service pages, customer support requests, and admin content controls under one modern interface.',
+        solution: 'React 19 bileşen mimarisi ile Express/SQLite API katmanı ayrıştırılarak modüler ve genişletilebilir bir prototip kuruldu.',
+        solutionEn: 'Separated a modular React 19 frontend from an Express/SQLite REST API to keep features easy to expand.',
+        outcome: 'Çekirdek sayfalar ve portal akışları prototip olarak hazır; canlı yayın öncesi iyileştirmeler sürüyor.',
+        outcomeEn: 'Core pages and portal flows are built as a working prototype while pre-launch refinements continue.',
+        client: 'Kendi Projem (Prototip)',
+        year: '2026',
+        tags: ['React 19', 'Express', 'SQLite', 'Müşteri Portalı'],
+        coverImage: '/assets/project-arasai.svg',
+        gallery: ['/assets/project-arasai.svg'],
+        liveUrl: '',
+        repoUrl: '',
+        featured: false,
+        status: 'published',
+        createdAt: isoAgo(18)
       }
     ],
     services: [
       {
-        id: 'srv_web_dev',
-        title: 'Web Geliştirme',
-        titleEn: 'Web Development',
+        id: 'srv_web_portal',
+        title: 'Web Sitesi & Yönetim Portalı',
+        titleEn: 'Website & CMS Portal',
         icon: 'code',
-        price: '₺35.000+',
-        duration: '3–6 hafta',
-        description: 'Hızlı açılan, mobil uyumlu, SEO dostu kurumsal siteler ve özel web uygulamaları.',
-        descriptionEn: 'Fast, responsive, SEO-friendly websites and custom web applications.',
+        price: 'Kapsama göre',
+        duration: '2–5 hafta',
+        description: 'Hızlı açılan, mobil uyumlu ve içeriğini kendiniz yönetebileceğiniz özel web siteleri ve paneller.',
+        descriptionEn: 'Fast, responsive websites paired with custom admin portals you can edit effortlessly.',
         features: [
-          'Duyarlı (responsive) modern arayüz',
-          'Yönetim paneli ve dinamik içerik',
-          'Hız ve temel SEO optimizasyonu',
-          'Yayın sonrası 30 gün teknik destek'
+          'Mobil uyumlu (iPhone/Android) modern arayüz',
+          'Özel yönetim portalı ve canlı önizleme',
+          'SEO, paylaşım kartı ve gerçek analitik',
+          'Canlıya alma ve bulut kalıcılık kurulumu'
         ],
         active: true
       },
       {
-        id: 'srv_uiux',
-        title: 'UI/UX Tasarım',
-        titleEn: 'UI/UX Design',
+        id: 'srv_automation',
+        title: 'Otomasyon & Planlama Araçları',
+        titleEn: 'Automation & Scheduling Tools',
+        icon: 'layers',
+        price: 'Kapsama göre',
+        duration: '2–6 hafta',
+        description: 'Tekrarlayan manuel işleri (nöbet, çizelge, rapor, bildirim) azaltan kurallara dayalı özel yazılımlar.',
+        descriptionEn: 'Rule-based custom software reducing manual overhead in scheduling, reporting, and alerts.',
+        features: [
+          'İhtiyaca özel algoritma ve kural kontrolü',
+          'Çakışma önleme ve denge hesaplamaları',
+          'Telegram / Webhook anlık bildirim entegrasyonu',
+          'Kolay anlaşılır ve sade kullanım paneli'
+        ],
+        active: true
+      },
+      {
+        id: 'srv_ui_perf',
+        title: 'Arayüz Yenileme & İyileştirme',
+        titleEn: 'UI Refresh & Optimization',
         icon: 'palette',
-        price: '₺25.000+',
-        duration: '2–4 hafta',
-        description: 'Kullanıcı araştırması, bilgi mimarisi, etkileşimli prototip ve yüksek sadakatli arayüzler.',
-        descriptionEn: 'User research, information architecture, interactive prototypes, and high-fidelity UI.',
+        price: 'Esnek paket',
+        duration: '1–2 hafta',
+        description: 'Mevcut web sitenizde hız, mobil uyum, görsel bütünlük ve kullanıcı deneyimi iyileştirmeleri.',
+        descriptionEn: 'Speed, mobile responsiveness, visual clarity, and UX upgrades for existing websites.',
         features: [
-          'Kullanıcı akışları ve tel kafes (wireframe)',
-          'Koyu/açık tema destekli tasarım dili',
-          'Geliştiriciye hazır bileşen kütüphanesi',
-          'Tıklanabilir prototip teslimi'
-        ],
-        active: true
-      },
-      {
-        id: 'srv_consulting',
-        title: 'Teknik Danışmanlık',
-        titleEn: 'Technical Consulting',
-        icon: 'compass',
-        price: '₺4.500 / oturum',
-        duration: 'Esnek',
-        description: 'Mevcut ürünlerde performans iyileştirme, arayüz denetimi ve tasarım sistemi kurulumu.',
-        descriptionEn: 'Performance audits, UX reviews, and design system architecture for existing products.',
-        features: [
-          'UX ve erişilebilirlik incelemesi',
-          'Frontend mimari ve kod kalitesi değerlendirmesi',
-          'Yol haritası ve önceliklendirme raporu',
-          'Ekip içi bilgi aktarımı'
+          'Koyu/açık tema ve modern tipografi düzeni',
+          'Mobil görünüm ve erişilebilirlik iyileştirmeleri',
+          'Sayfa hızı ve temel teknik SEO düzenlemesi',
+          'Hızlı teslim ve net aksiyon listesi'
         ],
         active: true
       }
@@ -1146,8 +1297,9 @@ function mergeSections(rawSections) {
     result.push(sec);
   }
 
-  // Ensure all built-in sections exist — insert new ones before `contact` if possible
+  // Ensure all built-in sections exist — never re-add deleted custom sections
   for (const def of defaults) {
+    if (!def.builtin) continue;
     if (!seenBuiltinTypes.has(def.type) && !seenIds.has(def.id)) {
       const contactIdx = result.findIndex((s) => s.builtin && s.type === 'contact');
       if (contactIdx !== -1 && (def.type === 'booking' || def.type === 'blog')) {
@@ -1410,6 +1562,46 @@ export function sanitizeSettings(input, base) {
     en: sanitizeEnSettings(src.en, base.en),
     booking: sanitizeBookingSettings(src.booking, base.booking),
     cv: sanitizeCvSettings(src.cv, base.cv),
+    whatsapp: {
+      enabled: typeof src.whatsapp?.enabled === 'boolean' ? src.whatsapp.enabled : (base.whatsapp?.enabled ?? true),
+      phone: src.whatsapp?.phone !== undefined
+        ? String(src.whatsapp.phone).replace(/[^0-9+]/g, '').slice(0, 20)
+        : (base.whatsapp?.phone || ''),
+      label: sanitizeString(src.whatsapp?.label, 40, base.whatsapp?.label || 'WhatsApp'),
+      message: src.whatsapp?.message !== undefined
+        ? sanitizeString(src.whatsapp.message, 300)
+        : (base.whatsapp?.message || '')
+    },
+    notifications: {
+      enabled: typeof src.notifications?.enabled === 'boolean' ? src.notifications.enabled : (base.notifications?.enabled ?? true),
+      telegramBotToken: src.notifications?.telegramBotToken !== undefined
+        ? sanitizeString(src.notifications.telegramBotToken, 160)
+        : (base.notifications?.telegramBotToken || ''),
+      telegramChatId: src.notifications?.telegramChatId !== undefined
+        ? sanitizeString(src.notifications.telegramChatId, 80)
+        : (base.notifications?.telegramChatId || ''),
+      webhookUrl: src.notifications?.webhookUrl !== undefined
+        ? sanitizeUrl(src.notifications.webhookUrl)
+        : (base.notifications?.webhookUrl || ''),
+      onContact: typeof src.notifications?.onContact === 'boolean' ? src.notifications.onContact : (base.notifications?.onContact ?? true),
+      onBooking: typeof src.notifications?.onBooking === 'boolean' ? src.notifications.onBooking : (base.notifications?.onBooking ?? true)
+    },
+    calculator: {
+      enabled: typeof src.calculator?.enabled === 'boolean' ? src.calculator.enabled : (base.calculator?.enabled ?? true)
+    },
+    announcement: {
+      enabled: typeof src.announcement?.enabled === 'boolean' ? src.announcement.enabled : (base.announcement?.enabled ?? false),
+      text: src.announcement?.text !== undefined ? sanitizeString(src.announcement.text, 220) : (base.announcement?.text || ''),
+      textEn: src.announcement?.textEn !== undefined ? sanitizeString(src.announcement.textEn, 220) : (base.announcement?.textEn || ''),
+      url: src.announcement?.url !== undefined ? sanitizeUrl(src.announcement.url, true) : (base.announcement?.url || '')
+    },
+    maintenance: {
+      enabled: typeof src.maintenance?.enabled === 'boolean' ? src.maintenance.enabled : (base.maintenance?.enabled ?? false),
+      title: sanitizeString(src.maintenance?.title, 120, base.maintenance?.title || 'Kısa Bakım Çalışması'),
+      message: src.maintenance?.message !== undefined
+        ? sanitizeString(src.maintenance.message, 400)
+        : (base.maintenance?.message || 'Sitemiz şu an güncelleniyor. Çok yakında tekrar yayındayız.')
+    },
     seo: {
       title: sanitizeString(src.seo?.title, 140, base.seo.title),
       description: sanitizeString(src.seo?.description, 300, base.seo.description)
@@ -1434,6 +1626,16 @@ export function sanitizeProject(input, existing = null) {
   const status = ALLOWED_PROJECT_STATUS.has(src.status)
     ? src.status
     : (existing?.status || 'published');
+  const stage = ALLOWED_PROJECT_STAGES.has(src.stage)
+    ? src.stage
+    : (existing?.stage || 'live');
+  const coverImage = src.coverImage !== undefined
+    ? (sanitizeUrl(src.coverImage) || '/assets/project-1.svg')
+    : (existing?.coverImage || '/assets/project-1.svg');
+  const rawGallery = Array.isArray(src.gallery)
+    ? src.gallery
+    : (typeof src.gallery === 'string' ? src.gallery.split(/[\n,]/) : (existing?.gallery || []));
+  const gallery = [...new Set(rawGallery.map((u) => sanitizeUrl(String(u || '').trim())).filter(Boolean))].slice(0, 8);
 
   return {
     data: {
@@ -1442,16 +1644,22 @@ export function sanitizeProject(input, existing = null) {
       titleEn: src.titleEn !== undefined ? sanitizeString(src.titleEn, 120) : (existing?.titleEn || ''),
       category: sanitizeString(src.category, 60, existing?.category || 'Web Uygulaması') || 'Web Uygulaması',
       categoryEn: src.categoryEn !== undefined ? sanitizeString(src.categoryEn, 60) : (existing?.categoryEn || ''),
+      stage,
       summary: sanitizeString(src.summary, 280, existing?.summary || ''),
       summaryEn: src.summaryEn !== undefined ? sanitizeString(src.summaryEn, 280) : (existing?.summaryEn || ''),
       description: sanitizeString(src.description, 4000, existing?.description || ''),
       descriptionEn: src.descriptionEn !== undefined ? sanitizeString(src.descriptionEn, 4000) : (existing?.descriptionEn || ''),
+      challenge: src.challenge !== undefined ? sanitizeString(src.challenge, 1500) : (existing?.challenge || ''),
+      challengeEn: src.challengeEn !== undefined ? sanitizeString(src.challengeEn, 1500) : (existing?.challengeEn || ''),
+      solution: src.solution !== undefined ? sanitizeString(src.solution, 1500) : (existing?.solution || ''),
+      solutionEn: src.solutionEn !== undefined ? sanitizeString(src.solutionEn, 1500) : (existing?.solutionEn || ''),
+      outcome: src.outcome !== undefined ? sanitizeString(src.outcome, 1500) : (existing?.outcome || ''),
+      outcomeEn: src.outcomeEn !== undefined ? sanitizeString(src.outcomeEn, 1500) : (existing?.outcomeEn || ''),
       client: sanitizeString(src.client, 100, existing?.client || ''),
       year: sanitizeString(src.year, 12, existing?.year || String(new Date().getFullYear())),
       tags: src.tags !== undefined ? sanitizeTags(src.tags) : (existing?.tags || []),
-      coverImage: src.coverImage !== undefined
-        ? (sanitizeUrl(src.coverImage) || '/assets/project-1.svg')
-        : (existing?.coverImage || '/assets/project-1.svg'),
+      coverImage,
+      gallery: gallery.length ? gallery : [coverImage],
       liveUrl: src.liveUrl !== undefined ? sanitizeUrl(src.liveUrl) : (existing?.liveUrl || ''),
       repoUrl: src.repoUrl !== undefined ? sanitizeUrl(src.repoUrl) : (existing?.repoUrl || ''),
       featured: typeof src.featured === 'boolean' ? src.featured : Boolean(existing?.featured),
@@ -1607,10 +1815,18 @@ export function reorderCollection(items, ids) {
 }
 
 export function exportPublicContent(db) {
+  const safeSettings = db.settings
+    ? {
+        ...db.settings,
+        notifications: db.settings.notifications
+          ? { ...db.settings.notifications, telegramBotToken: '' }
+          : undefined
+      }
+    : db.settings;
   return {
     version: 3,
     exportedAt: new Date().toISOString(),
-    settings: db.settings,
+    settings: safeSettings,
     sections: db.sections,
     projects: db.projects,
     services: db.services,
