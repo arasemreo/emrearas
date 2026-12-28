@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="tr" data-theme="dark" data-accent="indigo">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Yönetim Portalı — Emre Aras CMS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/portal.css">
+</head>
+<body class="portal-body">
+  <!-- Login View -->
+  <div id="login-screen" class="login-screen" hidden>
+    <div class="login-card">
+      <div class="login-brand">
+        <span class="login-mark">P</span>
+        <div>
+          <strong style="display:block;">Yönetim Portalı</strong>
+          <span style="font-size:0.8rem;color:var(--text-muted);">Portföy &amp; Kişisel Marka CMS</span>
+        </div>
+      </div>
+      <h1>Hoş Geldiniz</h1>
+      <p class="login-subtitle">İnternet sitenizin içeriklerini, görünümünü ve gelen mesajları yönetmek için giriş yapın.</p>
+      <div id="login-error" class="form-feedback error" hidden style="padding:10px 12px;border-radius:10px;background:var(--danger-soft);color:var(--danger);font-size:0.86rem;margin-bottom:14px;"></div>
+      <form id="login-form">
+        <div class="field">
+          <label for="login-username">Kullanıcı Adı</label>
+          <input type="text" id="login-username" name="username" autocomplete="username" required value="admin">
+        </div>
+        <div class="field">
+          <label for="login-password">Şifre</label>
+          <input type="password" id="login-password" name="password" autocomplete="current-password" required placeholder="••••••••">
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;margin-top:4px;" id="login-submit">Giriş Yap</button>
+      </form>
+      <div class="login-hint" id="login-hint" hidden>
+        İlk giriş bilgileri: <code>admin</code> / <code>admin123</code><br>
+        Giriş yaptıktan sonra <strong>Yedekleme &amp; Güvenlik</strong> bölümünden değiştirebilirsiniz.
+      </div>
+      <a href="/" class="login-back">← Siteye dön</a>
+    </div>
+  </div>
+
+  <!-- Authenticated Portal App -->
+  <div id="portal-app" class="portal-app" hidden>
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <span class="login-mark" style="width:36px;height:36px;border-radius:10px;font-size:0.9rem;" id="sidebar-monogram">EA</span>
+        <div class="sidebar-brand-text">
+          <strong id="sidebar-owner">Emre Aras</strong>
+          <span>Yönetim Portalı</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" id="sidebar-nav">
+        <button type="button" class="nav-item active" data-section="dashboard">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+          Genel Bakış
+        </button>
+        <button type="button" class="nav-item" data-section="analytics">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          Analitik
+        </button>
+        <button type="button" class="nav-item" data-section="settings">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          Site Kimliği &amp; Görünüm
+        </button>
+        <button type="button" class="nav-item" data-section="sections">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="6" rx="1.5"/><rect x="3" y="12" width="18" height="9" rx="1.5"/></svg>
+          Sayfa Bölümleri
+        </button>
+        <button type="button" class="nav-item" data-section="navigation">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+          Menü &amp; Bağlantılar
+        </button>
+        <button type="button" class="nav-item" data-section="projects">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+          Projeler
+        </button>
+        <button type="button" class="nav-item" data-section="services">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+          Hizmetler
+        </button>
+        <button type="button" class="nav-item" data-section="blog">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          Blog Yazıları
+        </button>
+        <button type="button" class="nav-item" data-section="skills">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+          Yetenek &amp; Deneyim
+        </button>
+        <button type="button" class="nav-item" data-section="testimonials">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          Referanslar
+        </button>
+        <button type="button" class="nav-item" data-section="cv">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          CV / Özgeçmiş
+        </button>
+        <button type="button" class="nav-item" data-section="i18n">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          Dil &amp; Çeviri (TR/EN)
+        </button>
+        <button type="button" class="nav-item" data-section="bookings">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          Randevular
+          <span class="nav-badge" id="nav-bookings-badge" hidden>0</span>
+        </button>
+        <button type="button" class="nav-item" data-section="media">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          Medya Kütüphanesi
+        </button>
+        <button type="button" class="nav-item" data-section="messages">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 7L2 7"/></svg>
+          Gelen Mesajlar
+          <span class="nav-badge" id="nav-unread-badge" hidden>0</span>
+        </button>
+        <button type="button" class="nav-item" data-section="backup">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          Yedekleme &amp; Güvenlik
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a href="/" target="_blank" rel="noopener" class="nav-item">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          Siteyi Yeni Sekmede Aç
+        </a>
+        <button type="button" class="nav-item" id="logout-btn">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          Çıkış Yap
+        </button>
+      </div>
+    </aside>
+
+    <div class="portal-main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="sidebar-toggle" id="sidebar-toggle" aria-label="Menüyü aç">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+          </button>
+          <h1 class="topbar-title" id="topbar-title">Genel Bakış</h1>
+        </div>
+        <div class="topbar-actions">
+          <button type="button" class="btn btn-secondary btn-sm" id="open-preview-btn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            Canlı Önizleme
+          </button>
+          <a href="/" target="_blank" rel="noopener" class="btn btn-primary btn-sm">Siteyi Aç</a>
+        </div>
+      </header>
+
+      <main class="portal-content" id="portal-content"></main>
+    </div>
+  </div>
+
+  <!-- Generic Editor Modal -->
+  <div class="modal-backdrop" id="editor-modal" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="editor-modal-title">Düzenle</h3>
+        <button type="button" class="icon-btn" id="editor-modal-close" aria-label="Kapat">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <form id="editor-modal-form" style="display:flex;flex-direction:column;min-height:0;flex:1;">
+        <div class="modal-body" id="editor-modal-body"></div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="editor-modal-cancel">Vazgeç</button>
+          <button type="submit" class="btn btn-primary" id="editor-modal-save">Kaydet</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Custom Confirm Modal -->
+  <div class="modal-backdrop" id="confirm-modal" role="dialog" aria-modal="true">
+    <div class="modal-box" style="width:min(440px,100%);">
+      <div class="modal-header">
+        <h3 id="confirm-title">Onaylayın</h3>
+      </div>
+      <div class="modal-body">
+        <p id="confirm-message" style="color:var(--text-secondary);"></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="confirm-cancel">Vazgeç</button>
+        <button type="button" class="btn btn-danger" id="confirm-ok">Onayla</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Live Preview Modal -->
+  <div class="modal-backdrop" id="preview-modal" role="dialog" aria-modal="true">
+    <div class="modal-box preview-box">
+      <div class="modal-header">
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+          <h3>Canlı Önizleme</h3>
+          <div class="theme-toggle-group" id="preview-sizes">
+            <button type="button" class="theme-option active" data-size="desktop">Masaüstü</button>
+            <button type="button" class="theme-option" data-size="tablet">Tablet</button>
+            <button type="button" class="theme-option" data-size="mobile">Mobil</button>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <button type="button" class="btn btn-secondary btn-sm" id="preview-reload">Yenile</button>
+          <button type="button" class="icon-btn" id="preview-close" aria-label="Kapat">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="preview-stage">
+        <iframe id="preview-iframe" class="preview-iframe" title="Canlı site önizlemesi" src="about:blank"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+
+  <script type="module" src="/js/portal.js"></script>
+</body>
+</html>

@@ -1,0 +1,956 @@
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import { fileURLToPath } from 'node:url';
+import {
+  UPLOADS_DIR,
+  ALLOWED_MESSAGE_STATUS,
+  ALLOWED_BOOKING_STATUS,
+  loadDb,
+  saveDb,
+  createSeedData,
+  createEmptyAnalytics,
+  recordAnalyticsEvent,
+  hashPassword,
+  verifyPassword,
+  generateId,
+  sanitizeString,
+  sanitizeSettings,
+  sanitizeSection,
+  sanitizeProject,
+  sanitizePost,
+  sanitizeService,
+  sanitizeSkill,
+  sanitizeExperience,
+  sanitizeTestimonial,
+  isValidDateKey,
+  isValidTimeSlot,
+  reorderCollection,
+  exportPublicContent,
+  validateImportPayload
+} from './lib/store.js';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const PUBLIC_DIR = path.resolve(path.join(__dirname, 'public'));
+const ASSETS_DIR = path.resolve(path.join(PUBLIC_DIR, 'assets'));
+const HOST = process.env.HOST || (process.env.PORT ? '0.0.0.0' : '127.0.0.1');
+const PORT = Number(process.env.PORT || 3000);
+const SESSION_COOKIE = 'portal_session';
+const SESSION_TTL_MS = 24 * 60 * 60 * 1000;
+
+const MIME_TYPES = {
+  '.html': 'text/html; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.mjs': 'text/javascript; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
+  '.gif': 'image/gif',
+  '.pdf': 'application/pdf',
+  '.ico': 'image/x-icon',
+  '.woff2': 'font/woff2'
+};
+
+const ALLOWED_IMAGE_MIME = new Map([
+  ['image/png', '.png'],
+  ['image/jpeg', '.jpg'],
+  ['image/jpg', '.jpg'],
+  ['image/webp', '.webp'],
+  ['image/gif', '.gif']
+]);
+
+const REORDERABLE_COLLECTIONS = new Set([
+  'sections',
+  'projects',
+  'services',
+  'posts',
+  'skills',
+  'experience',
+  'testimonials'
+]);
+
+const MEDIA_EXT_RE = /\.(png|jpe?g|webp|gif|svg|pdf)$/i;
+const SAFE_FILENAME_RE = /^[a-zA-Z0-9._-]+$/;
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+let db = loadDb();
+const sessions = new Map();
+
+function pruneSessions() {
+  const now = Date.now();
+  for (const [token, session] of sessions.entries()) {
+    if (session.expiresAt <= now) sessions.delete(token);
+  }
+}
+
+function detectDevice(userAgent = '') {
+  const ua = String(userAgent).toLowerCase();
+  if (/ipad|tablet|playbook|silk|(android(?!.*mobile))/i.test(ua)) return 'tablet';
+  if (/mobi|iphone|ipod|android|blackberry|iemobile|opera mini/i.test(ua)) return 'mobile';
+  return 'desktop';
+}
+
+function parseCookies(req) {
+  const header = req.headers.cookie || '';
+  const result = {};
+  for (const pair of header.split(';')) {
+    const idx = pair.indexOf('=');
+    if (idx === -1) continue;
+    const key = pair.slice(0, idx).trim();
+    const val = pair.slice(idx + 1).trim();
+    try {
+      result[key] = decodeURIComponent(val);
+    } catch {
+      result[key] = val;
+    }
+  }
+  return result;
+}
+
+function getSession(req) {
+  pruneSessions();
+  const cookies = parseCookies(req);
+  const token = cookies[SESSION_COOKIE];
+  if (!token) return null;
+  const session = sessions.get(token);
+  if (!session || session.expiresAt <= Date.now()) {
+    if (session) sessions.delete(token);
+    return null;
+  }
+  session.expiresAt = Date.now() + SESSION_TTL_MS;
+  return { token, ...session };
+}
+
+function isSecureRequest(req) {
+  return process.env.COOKIE_SECURE === '1' || req.headers['x-forwarded-proto'] === 'https';
+}
+
+function setSessionCookie(req, res, token) {
+  const secure = isSecureRequest(req) ? '; Secure' : '';
+  res.setHeader(
+    'Set-Cookie',
+    `${SESSION_COOKIE}=${encodeURIComponent(token)}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${Math.floor(SESSION_TTL_MS / 1000)}${secure}`
+  );
+}
+
+function clearSessionCookie(req, res) {
+  const secure = isSecureRequest(req) ? '; Secure' : '';
+  res.setHeader(
+    'Set-Cookie',
+    `${SESSION_COOKIE}=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0${secure}`
+  );
+}
+
+function sendJson(res, status, data, extraHeaders = {}) {
+  const body = JSON.stringify(data);
+  res.writeHead(status, {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Cache-Control': 'no-store',
+    'X-Content-Type-Options': 'nosniff',
+    ...extraHeaders
+  });
+  res.end(body);
+}
+
+function sendText(res, status, text) {
+  res.writeHead(status, {
+    'Content-Type': 'text/plain; charset=utf-8',
+    'X-Content-Type-Options': 'nosniff'
+  });
+  res.end(text);
+}
+
+function readJsonBody(req, maxBytes = 1024 * 1024) {
+  return new Promise((resolve, reject) => {
+    const chunks = [];
+    let total = 0;
+    let settled = false;
+
+    req.on('data', (chunk) => {
+      if (settled) return;
+      total += chunk.length;
+      if (total > maxBytes) {
+        settled = true;
+        reject(Object.assign(new Error('İstek boyutu sınırı aşıldı.'), { status: 413 }));
+        req.destroy();
+        return;
+      }
+      chunks.push(chunk);
+    });
+
+    req.on('end', () => {
+      if (settled) return;
+      settled = true;
+      const raw = Buffer.concat(chunks).toString('utf8');
+      if (!raw.trim()) {
+        resolve({});
+        return;
+      }
+      try {
+        resolve(JSON.parse(raw));
+      } catch {
+        reject(Object.assign(new Error('Geçersiz JSON verisi.'), { status: 400 }));
+      }
+    });
+
+    req.on('error', (err) => {
+      if (settled) return;
+      settled = true;
+      reject(err);
+    });
+  });
+}
+
+function serveFile(res, baseDir, relativePath, cacheControl = 'no-cache') {
+  const resolvedBase = path.resolve(baseDir);
+  let decoded;
+  try {
+    decoded = decodeURIComponent(relativePath);
+  } catch {
+    sendText(res, 400, 'Geçersiz URL.');
+    return;
+  }
+  const normalized = decoded.replace(/^[/\\]+/, '');
+  const target = path.resolve(resolvedBase, normalized);
+  if (!target.startsWith(resolvedBase + path.sep) && target !== resolvedBase) {
+    sendText(res, 403, 'Erişim reddedildi.');
+    return;
+  }
+  let stat;
+  try {
+    stat = fs.statSync(target);
+    if (!stat.isFile()) {
+      sendText(res, 404, 'Dosya bulunamadı.');
+      return;
+    }
+  } catch {
+    sendText(res, 404, 'Dosya bulunamadı.');
+    return;
+  }
+
+  const ext = path.extname(target).toLowerCase();
+  const contentType = MIME_TYPES[ext] || 'application/octet-stream';
+  res.writeHead(200, {
+    'Content-Type': contentType,
+    'Content-Length': stat.size,
+    'Cache-Control': cacheControl,
+    'X-Content-Type-Options': 'nosniff'
+  });
+  fs.createReadStream(target).pipe(res);
+}
+
+function requireAuth(req, res) {
+  const session = getSession(req);
+  if (!session) {
+    sendJson(res, 401, { error: 'Oturum gerekli. Lütfen tekrar giriş yapın.' });
+    return null;
+  }
+  return session;
+}
+
+function listMediaItems() {
+  const items = [];
+  if (fs.existsSync(UPLOADS_DIR)) {
+    const entries = fs.readdirSync(UPLOADS_DIR);
+    const uploaded = [];
+    for (const name of entries) {
+      if (!MEDIA_EXT_RE.test(name)) continue;
+      const fullPath = path.join(UPLOADS_DIR, name);
+      try {
+        const stat = fs.statSync(fullPath);
+        if (!stat.isFile()) continue;
+        uploaded.push({
+          name,
+          url: `/uploads/${name}`,
+          size: stat.size,
+          createdAt: stat.mtime.toISOString(),
+          builtin: false
+        });
+      } catch {
+        // ignore unreadable file
+      }
+    }
+    uploaded.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    items.push(...uploaded);
+  }
+
+  if (fs.existsSync(ASSETS_DIR)) {
+    const entries = fs.readdirSync(ASSETS_DIR).sort();
+    for (const name of entries) {
+      if (!MEDIA_EXT_RE.test(name)) continue;
+      const fullPath = path.join(ASSETS_DIR, name);
+      try {
+        const stat = fs.statSync(fullPath);
+        if (!stat.isFile()) continue;
+        items.push({
+          name,
+          url: `/assets/${name}`,
+          size: stat.size,
+          createdAt: stat.mtime.toISOString(),
+          builtin: true
+        });
+      } catch {
+        // ignore unreadable file
+      }
+    }
+  }
+  return items;
+}
+
+function getPublicSitePayload() {
+  return {
+    settings: db.settings,
+    sections: db.sections.filter((sec) => sec.visible !== false),
+    projects: db.projects.filter((p) => p.status === 'published'),
+    services: db.services.filter((s) => s.active !== false),
+    posts: db.posts.filter((p) => p.status === 'published'),
+    skills: db.skills,
+    experience: db.experience,
+    testimonials: db.testimonials
+  };
+}
+
+function getBootstrapPayload() {
+  return {
+    user: {
+      username: db.auth.username,
+      isDefault: Boolean(db.auth.isDefault),
+      updatedAt: db.auth.updatedAt
+    },
+    settings: db.settings,
+    sections: db.sections,
+    projects: db.projects,
+    services: db.services,
+    posts: db.posts,
+    skills: db.skills,
+    experience: db.experience,
+    testimonials: db.testimonials,
+    bookings: [...db.bookings].sort((a, b) =>
+      String(`${a.date} ${a.time}`).localeCompare(String(`${b.date} ${b.time}`))
+    ),
+    messages: [...db.messages].sort((a, b) =>
+      String(b.createdAt || '').localeCompare(String(a.createdAt || ''))
+    ),
+    media: listMediaItems(),
+    analytics: db.analytics,
+    stats: db.stats
+  };
+}
+
+function handleCrudRoute({ req, res, pathname, collectionKey, baseRoute, sanitizer }) {
+  const method = req.method;
+
+  if (pathname === baseRoute && method === 'POST') {
+    return readJsonBody(req, 512 * 1024).then((body) => {
+      const result = sanitizer(body, null);
+      if (result.error) return sendJson(res, 400, { error: result.error });
+      if (collectionKey === 'projects' || collectionKey === 'experience' || collectionKey === 'posts') {
+        db[collectionKey].unshift(result.data);
+      } else {
+        db[collectionKey].push(result.data);
+      }
+      saveDb(db);
+      return sendJson(res, 201, result.data);
+    });
+  }
+
+  const prefix = `${baseRoute}/`;
+  if (!pathname.startsWith(prefix)) return null;
+  const rawId = pathname.slice(prefix.length);
+  if (!rawId || rawId.includes('/')) return null;
+
+  let id;
+  try {
+    id = decodeURIComponent(rawId);
+  } catch {
+    return sendJson(res, 400, { error: 'Geçersiz kayıt kimliği.' });
+  }
+
+  const idx = db[collectionKey].findIndex((item) => item.id === id);
+  if (idx === -1) return sendJson(res, 404, { error: 'Kayıt bulunamadı.' });
+
+  if (method === 'PUT') {
+    return readJsonBody(req, 512 * 1024).then((body) => {
+      const result = sanitizer(body, db[collectionKey][idx]);
+      if (result.error) return sendJson(res, 400, { error: result.error });
+      db[collectionKey][idx] = result.data;
+      saveDb(db);
+      return sendJson(res, 200, result.data);
+    });
+  }
+
+  if (method === 'DELETE') {
+    const [removed] = db[collectionKey].splice(idx, 1);
+    saveDb(db);
+    return sendJson(res, 200, { deleted: true, id: removed.id });
+  }
+
+  return sendJson(res, 405, { error: 'Desteklenmeyen HTTP metodu.' });
+}
+
+function getDateAvailability(dateStr) {
+  const cfg = db.settings.booking || {};
+  const parsed = new Date(`${dateStr}T12:00:00Z`);
+  const day = parsed.getUTCDay();
+  const isWorkingDay = (cfg.workingDays || [1, 2, 3, 4, 5]).includes(day);
+  const taken = new Set(
+    db.bookings
+      .filter((b) => b.date === dateStr && b.status !== 'cancelled')
+      .map((b) => b.time)
+  );
+  const slots = (cfg.slots || []).map((time) => ({
+    time,
+    available: isWorkingDay && !taken.has(time)
+  }));
+  return { date: dateStr, isWorkingDay, slots };
+}
+
+const server = http.createServer(async (req, res) => {
+  try {
+    const hostHeader = req.headers.host || `localhost:${PORT}`;
+    const url = new URL(req.url || '/', `http://${hostHeader}`);
+    const pathname = url.pathname;
+    const method = req.method || 'GET';
+
+    // Health check (for Render / Railway / Docker)
+    if (pathname === '/api/health' && method === 'GET') {
+      return sendJson(res, 200, {
+        ok: true,
+        uptime: Math.floor(process.uptime()),
+        version: '2.0.0'
+      });
+    }
+
+    // Page routes
+    if ((pathname === '/' || pathname === '/index.html') && method === 'GET') {
+      return serveFile(res, PUBLIC_DIR, 'index.html', 'no-cache');
+    }
+    if ((pathname === '/portal' || pathname === '/portal/' || pathname === '/portal.html') && method === 'GET') {
+      return serveFile(res, PUBLIC_DIR, 'portal.html', 'no-cache');
+    }
+    if ((pathname === '/cv' || pathname === '/cv/' || pathname === '/cv.html') && method === 'GET') {
+      return serveFile(res, PUBLIC_DIR, 'cv.html', 'no-cache');
+    }
+    if ((pathname.startsWith('/yazi/') || pathname.startsWith('/blog/')) && method === 'GET') {
+      return serveFile(res, PUBLIC_DIR, 'index.html', 'no-cache');
+    }
+
+    // Uploaded files
+    if (pathname.startsWith('/uploads/') && method === 'GET') {
+      const filePart = pathname.slice('/uploads/'.length);
+      return serveFile(res, UPLOADS_DIR, filePart, 'public, max-age=3600');
+    }
+
+    // Public API
+    if (pathname === '/api/public/site' && method === 'GET') {
+      const isPreview = url.searchParams.get('preview') === '1';
+      const shouldTrack = url.searchParams.get('track') === '1' && !isPreview;
+      if (shouldTrack) {
+        recordAnalyticsEvent(db, {
+          type: 'view',
+          label: 'Ana sayfa ziyareti',
+          device: detectDevice(req.headers['user-agent'])
+        });
+        saveDb(db);
+      }
+      return sendJson(res, 200, getPublicSitePayload());
+    }
+
+    if (pathname.startsWith('/api/public/posts/') && method === 'GET') {
+      const rawKey = pathname.slice('/api/public/posts/'.length);
+      const key = decodeURIComponent(rawKey);
+      const post = db.posts.find((p) => p.status === 'published' && (p.slug === key || p.id === key));
+      if (!post) return sendJson(res, 404, { error: 'Yazı bulunamadı.' });
+      if (url.searchParams.get('preview') !== '1') {
+        post.views = (Number(post.views) || 0) + 1;
+        recordAnalyticsEvent(db, {
+          type: 'post_read',
+          id: post.id,
+          label: post.title,
+          device: detectDevice(req.headers['user-agent'])
+        });
+        saveDb(db);
+      }
+      return sendJson(res, 200, post);
+    }
+
+    if (pathname === '/api/public/track' && method === 'POST') {
+      const body = await readJsonBody(req, 16 * 1024);
+      const allowed = new Set(['project_click', 'post_read', 'cv_download']);
+      const type = sanitizeString(body.type, 30);
+      if (!allowed.has(type)) {
+        return sendJson(res, 400, { error: 'Geçersiz olay türü.' });
+      }
+      recordAnalyticsEvent(db, {
+        type,
+        id: sanitizeString(body.id, 80),
+        label: sanitizeString(body.label, 120),
+        device: detectDevice(req.headers['user-agent'])
+      });
+      saveDb(db);
+      return sendJson(res, 200, { ok: true });
+    }
+
+    if (pathname === '/api/public/bookings/availability' && method === 'GET') {
+      const dateStr = url.searchParams.get('date') || '';
+      if (!isValidDateKey(dateStr)) {
+        return sendJson(res, 400, { error: 'Geçersiz tarih biçimi (YYYY-AA-GG).' });
+      }
+      return sendJson(res, 200, getDateAvailability(dateStr));
+    }
+
+    if (pathname === '/api/public/bookings' && method === 'POST') {
+      if (db.settings.booking?.enabled === false) {
+        return sendJson(res, 400, { error: 'Randevu alımı şu an kapalı.' });
+      }
+      const body = await readJsonBody(req, 32 * 1024);
+      const name = sanitizeString(body.name, 100);
+      const email = sanitizeString(body.email, 140);
+      const meetingType = sanitizeString(body.meetingType, 80, db.settings.booking?.meetingTypes?.[0] || 'Ön Görüşme');
+      const dateStr = sanitizeString(body.date, 16);
+      const timeStr = sanitizeString(body.time, 10);
+      const notes = sanitizeString(body.notes, 1000);
+
+      if (!name || name.length < 2) return sendJson(res, 400, { error: 'Lütfen adınızı girin.' });
+      if (!email || !EMAIL_RE.test(email)) return sendJson(res, 400, { error: 'Geçerli bir e-posta adresi girin.' });
+      if (!isValidDateKey(dateStr)) return sendJson(res, 400, { error: 'Lütfen geçerli bir gün seçin.' });
+      if (!isValidTimeSlot(timeStr)) return sendJson(res, 400, { error: 'Lütfen geçerli bir saat seçin.' });
+
+      const todayStr = new Date().toISOString().slice(0, 10);
+      if (dateStr < todayStr) return sendJson(res, 400, { error: 'Geçmiş bir tarih seçilemez.' });
+
+      const avail = getDateAvailability(dateStr);
+      if (!avail.isWorkingDay) return sendJson(res, 400, { error: 'Seçilen gün görüşme için uygun değil.' });
+      const slotInfo = avail.slots.find((s) => s.time === timeStr);
+      if (!slotInfo) return sendJson(res, 400, { error: 'Seçilen saat tanımlı değil.' });
+      if (!slotInfo.available) return sendJson(res, 409, { error: 'Bu saat dilimi dolu. Lütfen başka bir saat seçin.' });
+
+      const booking = {
+        id: generateId('bkg'),
+        name,
+        email,
+        meetingType,
+        date: dateStr,
+        time: timeStr,
+        notes,
+        status: 'pending',
+        adminNote: '',
+        createdAt: new Date().toISOString()
+      };
+      db.bookings.unshift(booking);
+      recordAnalyticsEvent(db, {
+        type: 'booking',
+        id: booking.id,
+        label: `${name} (${dateStr} ${timeStr})`,
+        device: detectDevice(req.headers['user-agent'])
+      });
+      saveDb(db);
+      return sendJson(res, 201, { ok: true, id: booking.id, date: booking.date, time: booking.time });
+    }
+
+    if (pathname === '/api/public/contact' && method === 'POST') {
+      const body = await readJsonBody(req, 64 * 1024);
+      const name = sanitizeString(body.name, 100);
+      const email = sanitizeString(body.email, 140);
+      const projectType = sanitizeString(body.projectType, 80, 'Genel İletişim');
+      const budget = sanitizeString(body.budget, 80, 'Belirtilmedi');
+      const message = sanitizeString(body.message, 4000);
+
+      if (!name || name.length < 2) return sendJson(res, 400, { error: 'Lütfen adınızı girin.' });
+      if (!email || !EMAIL_RE.test(email)) return sendJson(res, 400, { error: 'Lütfen geçerli bir e-posta adresi girin.' });
+      if (!message || message.length < 10) return sendJson(res, 400, { error: 'Mesajınız en az 10 karakter olmalıdır.' });
+
+      const entry = {
+        id: generateId('msg'),
+        name,
+        email,
+        projectType,
+        budget,
+        message,
+        status: 'new',
+        note: '',
+        createdAt: new Date().toISOString()
+      };
+      db.messages.unshift(entry);
+      recordAnalyticsEvent(db, {
+        type: 'contact',
+        id: entry.id,
+        label: `${name} (${projectType})`,
+        device: detectDevice(req.headers['user-agent'])
+      });
+      saveDb(db);
+      return sendJson(res, 201, { ok: true, id: entry.id });
+    }
+
+    // Auth API
+    if (pathname === '/api/auth/me' && method === 'GET') {
+      const session = getSession(req);
+      if (!session) {
+        return sendJson(res, 200, {
+          authenticated: false,
+          isDefaultCredentials: Boolean(db.auth.isDefault)
+        });
+      }
+      return sendJson(res, 200, {
+        authenticated: true,
+        user: {
+          username: db.auth.username,
+          isDefault: Boolean(db.auth.isDefault),
+          updatedAt: db.auth.updatedAt
+        }
+      });
+    }
+
+    if (pathname === '/api/auth/login' && method === 'POST') {
+      const body = await readJsonBody(req, 16 * 1024);
+      const username = sanitizeString(body.username, 64);
+      const password = typeof body.password === 'string' ? body.password : '';
+      if (username !== db.auth.username || !verifyPassword(password, db.auth.passwordHash)) {
+        return sendJson(res, 401, { error: 'Kullanıcı adı veya şifre hatalı.' });
+      }
+      const token = crypto.randomBytes(32).toString('hex');
+      sessions.set(token, {
+        username: db.auth.username,
+        expiresAt: Date.now() + SESSION_TTL_MS
+      });
+      setSessionCookie(req, res, token);
+      return sendJson(res, 200, {
+        ok: true,
+        user: {
+          username: db.auth.username,
+          isDefault: Boolean(db.auth.isDefault),
+          updatedAt: db.auth.updatedAt
+        }
+      });
+    }
+
+    if (pathname === '/api/auth/logout' && method === 'POST') {
+      const session = getSession(req);
+      if (session) sessions.delete(session.token);
+      clearSessionCookie(req, res);
+      return sendJson(res, 200, { ok: true });
+    }
+
+    if (pathname === '/api/auth/credentials' && method === 'PUT') {
+      const session = requireAuth(req, res);
+      if (!session) return;
+      const body = await readJsonBody(req, 16 * 1024);
+      const currentPassword = typeof body.currentPassword === 'string' ? body.currentPassword : '';
+      const newUsername = sanitizeString(body.newUsername, 64, db.auth.username);
+      const newPassword = typeof body.newPassword === 'string' ? body.newPassword : '';
+
+      if (!verifyPassword(currentPassword, db.auth.passwordHash)) {
+        return sendJson(res, 400, { error: 'Mevcut şifre doğrulanamadı.' });
+      }
+      if (!newUsername || newUsername.length < 3) {
+        return sendJson(res, 400, { error: 'Kullanıcı adı en az 3 karakter olmalıdır.' });
+      }
+      if (newPassword && newPassword.length < 6) {
+        return sendJson(res, 400, { error: 'Yeni şifre en az 6 karakter olmalıdır.' });
+      }
+
+      db.auth = {
+        username: newUsername,
+        passwordHash: newPassword ? hashPassword(newPassword) : db.auth.passwordHash,
+        isDefault: false,
+        updatedAt: new Date().toISOString()
+      };
+      saveDb(db);
+      sessions.set(session.token, {
+        username: db.auth.username,
+        expiresAt: Date.now() + SESSION_TTL_MS
+      });
+      return sendJson(res, 200, {
+        ok: true,
+        user: {
+          username: db.auth.username,
+          isDefault: false,
+          updatedAt: db.auth.updatedAt
+        }
+      });
+    }
+
+    // Protected Admin API
+    if (pathname.startsWith('/api/admin/')) {
+      const session = requireAuth(req, res);
+      if (!session) return;
+
+      if (pathname === '/api/admin/bootstrap' && method === 'GET') {
+        return sendJson(res, 200, getBootstrapPayload());
+      }
+
+      if (pathname === '/api/admin/settings' && method === 'PUT') {
+        const body = await readJsonBody(req, 512 * 1024);
+        db.settings = sanitizeSettings(body, db.settings);
+        const aboutSec = db.sections.find((sec) => sec.builtin && sec.type === 'about');
+        if (aboutSec && body.about?.heading) aboutSec.title = db.settings.about.heading;
+        if (aboutSec && body.en?.about?.heading) aboutSec.titleEn = db.settings.en.about.heading;
+        saveDb(db);
+        return sendJson(res, 200, db.settings);
+      }
+
+      if (pathname === '/api/admin/reorder' && method === 'PUT') {
+        const body = await readJsonBody(req, 128 * 1024);
+        const collection = sanitizeString(body.collection, 40);
+        if (!REORDERABLE_COLLECTIONS.has(collection)) {
+          return sendJson(res, 400, { error: 'Geçersiz koleksiyon.' });
+        }
+        if (!Array.isArray(body.ids)) {
+          return sendJson(res, 400, { error: 'Sıralama listesi (ids) zorunludur.' });
+        }
+        db[collection] = reorderCollection(db[collection], body.ids);
+        saveDb(db);
+        return sendJson(res, 200, { collection, items: db[collection] });
+      }
+
+      // Analytics endpoints
+      if (pathname === '/api/admin/analytics' && method === 'GET') {
+        return sendJson(res, 200, { analytics: db.analytics, stats: db.stats });
+      }
+      if (pathname === '/api/admin/analytics/reset' && method === 'POST') {
+        db.analytics = createEmptyAnalytics();
+        db.stats.views = 0;
+        saveDb(db);
+        return sendJson(res, 200, { analytics: db.analytics, stats: db.stats });
+      }
+
+      // Sections management
+      if (pathname === '/api/admin/sections' && method === 'POST') {
+        const body = await readJsonBody(req, 256 * 1024);
+        const result = sanitizeSection({ ...body, builtin: false }, null);
+        if (result.error) return sendJson(res, 400, { error: result.error });
+        db.sections.push(result.data);
+        saveDb(db);
+        return sendJson(res, 201, result.data);
+      }
+
+      if (pathname.startsWith('/api/admin/sections/')) {
+        const rawId = pathname.slice('/api/admin/sections/'.length);
+        if (!rawId || rawId.includes('/')) return sendJson(res, 400, { error: 'Geçersiz bölüm kimliği.' });
+        let id;
+        try { id = decodeURIComponent(rawId); } catch { return sendJson(res, 400, { error: 'Geçersiz bölüm kimliği.' }); }
+        const idx = db.sections.findIndex((s) => s.id === id);
+        if (idx === -1) return sendJson(res, 404, { error: 'Bölüm bulunamadı.' });
+
+        if (method === 'PUT') {
+          const body = await readJsonBody(req, 256 * 1024);
+          const result = sanitizeSection(body, db.sections[idx]);
+          if (result.error) return sendJson(res, 400, { error: result.error });
+          db.sections[idx] = result.data;
+          if (result.data.builtin && result.data.type === 'about' && result.data.title) {
+            db.settings.about.heading = result.data.title;
+          }
+          saveDb(db);
+          return sendJson(res, 200, result.data);
+        }
+        if (method === 'DELETE') {
+          if (db.sections[idx].builtin) {
+            return sendJson(res, 400, { error: 'Yerleşik bölümler silinemez; bunun yerine gizleyebilirsiniz.' });
+          }
+          const [removed] = db.sections.splice(idx, 1);
+          saveDb(db);
+          return sendJson(res, 200, { deleted: true, id: removed.id });
+        }
+        return sendJson(res, 405, { error: 'Desteklenmeyen HTTP metodu.' });
+      }
+
+      // CRUD collections
+      const crudConfigs = [
+        { collectionKey: 'projects', baseRoute: '/api/admin/projects', sanitizer: sanitizeProject },
+        { collectionKey: 'services', baseRoute: '/api/admin/services', sanitizer: sanitizeService },
+        { collectionKey: 'posts', baseRoute: '/api/admin/posts', sanitizer: sanitizePost },
+        { collectionKey: 'skills', baseRoute: '/api/admin/skills', sanitizer: sanitizeSkill },
+        { collectionKey: 'experience', baseRoute: '/api/admin/experience', sanitizer: sanitizeExperience },
+        { collectionKey: 'testimonials', baseRoute: '/api/admin/testimonials', sanitizer: sanitizeTestimonial }
+      ];
+      for (const cfg of crudConfigs) {
+        if (pathname === cfg.baseRoute || pathname.startsWith(`${cfg.baseRoute}/`)) {
+          const handled = await handleCrudRoute({ req, res, pathname, ...cfg });
+          if (handled !== null) return;
+        }
+      }
+
+      // Bookings management
+      if (pathname.startsWith('/api/admin/bookings/')) {
+        const rawId = pathname.slice('/api/admin/bookings/'.length);
+        const id = decodeURIComponent(rawId);
+        const idx = db.bookings.findIndex((b) => b.id === id);
+        if (idx === -1) return sendJson(res, 404, { error: 'Randevu bulunamadı.' });
+
+        if (method === 'PUT') {
+          const body = await readJsonBody(req, 32 * 1024);
+          if (body.status !== undefined && ALLOWED_BOOKING_STATUS.has(body.status)) {
+            db.bookings[idx].status = body.status;
+          }
+          if (body.adminNote !== undefined) {
+            db.bookings[idx].adminNote = sanitizeString(body.adminNote, 1000);
+          }
+          saveDb(db);
+          return sendJson(res, 200, db.bookings[idx]);
+        }
+        if (method === 'DELETE') {
+          const [removed] = db.bookings.splice(idx, 1);
+          saveDb(db);
+          return sendJson(res, 200, { deleted: true, id: removed.id });
+        }
+        return sendJson(res, 405, { error: 'Desteklenmeyen HTTP metodu.' });
+      }
+
+      // Messages management
+      if (pathname.startsWith('/api/admin/messages/')) {
+        const rawId = pathname.slice('/api/admin/messages/'.length);
+        const id = decodeURIComponent(rawId);
+        const idx = db.messages.findIndex((m) => m.id === id);
+        if (idx === -1) return sendJson(res, 404, { error: 'Mesaj bulunamadı.' });
+
+        if (method === 'PUT') {
+          const body = await readJsonBody(req, 32 * 1024);
+          if (body.status !== undefined && ALLOWED_MESSAGE_STATUS.has(body.status)) {
+            db.messages[idx].status = body.status;
+          }
+          if (body.note !== undefined) {
+            db.messages[idx].note = sanitizeString(body.note, 1000);
+          }
+          saveDb(db);
+          return sendJson(res, 200, db.messages[idx]);
+        }
+        if (method === 'DELETE') {
+          const [removed] = db.messages.splice(idx, 1);
+          saveDb(db);
+          return sendJson(res, 200, { deleted: true, id: removed.id });
+        }
+        return sendJson(res, 405, { error: 'Desteklenmeyen HTTP metodu.' });
+      }
+
+      // Media library
+      if (pathname === '/api/admin/media' && method === 'GET') {
+        return sendJson(res, 200, { items: listMediaItems() });
+      }
+      if (pathname.startsWith('/api/admin/media/') && method === 'DELETE') {
+        const rawName = pathname.slice('/api/admin/media/'.length);
+        let filename;
+        try { filename = decodeURIComponent(rawName); } catch { return sendJson(res, 400, { error: 'Geçersiz dosya adı.' }); }
+        if (!filename || filename.includes('/') || filename.includes('\\') || filename.includes('..') || !SAFE_FILENAME_RE.test(filename)) {
+          return sendJson(res, 400, { error: 'Geçersiz dosya adı.' });
+        }
+        const resolvedUploads = path.resolve(UPLOADS_DIR);
+        const target = path.resolve(resolvedUploads, filename);
+        if (!target.startsWith(resolvedUploads + path.sep)) return sendJson(res, 403, { error: 'Erişim reddedildi.' });
+        if (!fs.existsSync(target)) return sendJson(res, 404, { error: 'Dosya bulunamadı.' });
+        fs.unlinkSync(target);
+        return sendJson(res, 200, { deleted: true, name: filename });
+      }
+
+      // Image upload
+      if (pathname === '/api/admin/upload' && method === 'POST') {
+        const body = await readJsonBody(req, 8 * 1024 * 1024);
+        const dataUrl = typeof body.dataUrl === 'string' ? body.dataUrl : '';
+        const match = dataUrl.match(/^data:([a-zA-Z0-9+/.-]+);base64,([A-Za-z0-9+/=\s]+)$/);
+        if (!match) return sendJson(res, 400, { error: 'Geçersiz görsel verisi.' });
+        const mime = match[1].toLowerCase();
+        const ext = ALLOWED_IMAGE_MIME.get(mime);
+        if (!ext) return sendJson(res, 400, { error: 'Yalnızca PNG, JPG, WebP veya GIF görselleri yüklenebilir.' });
+        const buffer = Buffer.from(match[2].replace(/\s+/g, ''), 'base64');
+        if (!buffer.length || buffer.length > 5 * 1024 * 1024) {
+          return sendJson(res, 400, { error: 'Görsel boyutu en fazla 5 MB olabilir.' });
+        }
+        fs.mkdirSync(UPLOADS_DIR, { recursive: true });
+        const fileName = `img-${Date.now()}-${crypto.randomBytes(6).toString('hex')}${ext}`;
+        fs.writeFileSync(path.join(UPLOADS_DIR, fileName), buffer);
+        return sendJson(res, 201, {
+          url: `/uploads/${fileName}`,
+          name: fileName,
+          size: buffer.length,
+          createdAt: new Date().toISOString(),
+          builtin: false
+        });
+      }
+
+      // CV PDF upload (checks data URL prefix AND %PDF- magic header)
+      if (pathname === '/api/admin/upload-cv' && method === 'POST') {
+        const body = await readJsonBody(req, 14 * 1024 * 1024);
+        const dataUrl = typeof body.dataUrl === 'string' ? body.dataUrl : '';
+        const match = dataUrl.match(/^data:application\/pdf;base64,([A-Za-z0-9+/=\s]+)$/);
+        if (!match) return sendJson(res, 400, { error: 'Yalnızca PDF dosyaları yüklenebilir.' });
+        const buffer = Buffer.from(match[1].replace(/\s+/g, ''), 'base64');
+        if (!buffer.length || buffer.length > 10 * 1024 * 1024) {
+          return sendJson(res, 400, { error: 'PDF boyutu en fazla 10 MB olabilir.' });
+        }
+        const header = buffer.subarray(0, 5).toString('ascii');
+        if (header !== '%PDF-') {
+          return sendJson(res, 400, { error: 'Geçersiz PDF dosyası.' });
+        }
+        fs.mkdirSync(UPLOADS_DIR, { recursive: true });
+        const fileName = `cv-${Date.now()}-${crypto.randomBytes(6).toString('hex')}.pdf`;
+        fs.writeFileSync(path.join(UPLOADS_DIR, fileName), buffer);
+        return sendJson(res, 201, {
+          url: `/uploads/${fileName}`,
+          name: fileName,
+          size: buffer.length,
+          createdAt: new Date().toISOString(),
+          builtin: false
+        });
+      }
+
+      // Export / Import / Reset
+      if (pathname === '/api/admin/export' && method === 'GET') {
+        const payload = exportPublicContent(db);
+        const dateStamp = new Date().toISOString().slice(0, 10);
+        return sendJson(res, 200, payload, {
+          'Content-Disposition': `attachment; filename="emre-aras-yedek-${dateStamp}.json"`
+        });
+      }
+      if (pathname === '/api/admin/import' && method === 'POST') {
+        const body = await readJsonBody(req, 8 * 1024 * 1024);
+        const result = validateImportPayload(body, db);
+        if (result.error) return sendJson(res, 400, { error: result.error });
+        db = result.data;
+        saveDb(db);
+        return sendJson(res, 200, getBootstrapPayload());
+      }
+      if (pathname === '/api/admin/reset' && method === 'POST') {
+        db = createSeedData(db.auth);
+        saveDb(db);
+        return sendJson(res, 200, getBootstrapPayload());
+      }
+
+      return sendJson(res, 404, { error: 'Admin endpoint bulunamadı.' });
+    }
+
+    if (pathname.startsWith('/api/')) {
+      return sendJson(res, 404, { error: 'API endpoint bulunamadı.' });
+    }
+
+    if (method === 'GET' || method === 'HEAD') {
+      return serveFile(res, PUBLIC_DIR, pathname, 'no-cache');
+    }
+
+    return sendText(res, 405, 'Desteklenmeyen istek.');
+  } catch (err) {
+    const status = err && Number.isInteger(err.status) ? err.status : 500;
+    const message = status >= 500 ? 'Sunucu hatası oluştu.' : err.message;
+    if (status >= 500) console.error('[server error]', err);
+    if (!res.headersSent) sendJson(res, status, { error: message });
+    else res.end();
+  }
+});
+
+server.listen(PORT, HOST, () => {
+  console.log(`Emre Aras Portföy & Yönetim Portalı v2.0 hazır:`);
+  console.log(`  Site:   http://${HOST === '0.0.0.0' ? 'localhost' : HOST}:${PORT}`);
+  console.log(`  Portal: http://${HOST === '0.0.0.0' ? 'localhost' : HOST}:${PORT}/portal`);
+  console.log(`  CV:     http://${HOST === '0.0.0.0' ? 'localhost' : HOST}:${PORT}/cv`);
+});
+
+function shutdown() {
+  server.close(() => process.exit(0));
+  setTimeout(() => process.exit(0), 2000).unref();
+}
+process.on('SIGINT', shutdown);
+process.on('SIGTERM', shutdown);

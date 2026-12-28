@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="tr" data-theme="dark" data-accent="indigo" data-font="modern" data-radius="rounded" data-card-style="solid" data-bg-pattern="glow">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Emre Aras — Portföy &amp; Kişisel Marka</title>
+  <meta name="description" content="Emre Aras kişisel portföy ve proje vitrini.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&family=Playfair+Display:wght@600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+  <div class="site-shell">
+    <div class="ambient-glow" aria-hidden="true"></div>
+
+    <header class="site-header">
+      <div class="container header-inner">
+        <a href="#ust" class="brand">
+          <span class="brand-mark" id="brand-monogram">EA</span>
+          <span id="brand-name">Emre Aras</span>
+        </a>
+
+        <nav class="nav-links" id="nav-links" aria-label="Ana menü"></nav>
+
+        <div class="header-actions">
+          <div class="lang-switcher" id="lang-switcher" hidden>
+            <button type="button" class="lang-btn active" data-lang="tr">TR</button>
+            <button type="button" class="lang-btn" data-lang="en">EN</button>
+          </div>
+          <a href="#iletisim" class="btn btn-primary btn-sm" id="header-cta">Teklif Al</a>
+          <button type="button" class="mobile-toggle" id="mobile-toggle" aria-label="Menüyü aç" aria-expanded="false">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <line x1="4" y1="7" x2="20" y2="7"></line>
+              <line x1="4" y1="12" x2="20" y2="12"></line>
+              <line x1="4" y1="17" x2="20" y2="17"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="mobile-drawer" id="mobile-drawer"></div>
+    </header>
+
+    <main id="site-sections">
+      <div class="container" style="padding:120px 0;text-align:center;color:var(--text-muted);">
+        Yükleniyor…
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <span id="footer-text">© 2026 Emre Aras</span>
+        <div class="footer-right">
+          <nav class="footer-links" id="footer-links" aria-label="Altbilgi bağlantıları"></nav>
+          <a href="/portal" class="footer-portal-link" id="footer-portal-link">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="11" width="18" height="11" rx="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+            <span id="footer-portal-label">Yönetim Portalı</span>
+          </a>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Project Detail Modal -->
+  <div class="modal-backdrop" id="project-modal" role="dialog" aria-modal="true" aria-labelledby="modal-project-title">
+    <div class="modal-panel">
+      <div class="modal-cover">
+        <img id="modal-project-img" src="/assets/project-1.svg" alt="">
+        <button type="button" class="modal-close" id="modal-close" aria-label="Kapat">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-content">
+        <span class="eyebrow" id="modal-project-category"></span>
+        <h2 id="modal-project-title"></h2>
+        <div class="modal-meta-grid">
+          <div>
+            <div class="modal-meta-label" id="lbl-modal-client">Müşteri</div>
+            <div class="modal-meta-value" id="modal-project-client">—</div>
+          </div>
+          <div>
+            <div class="modal-meta-label" id="lbl-modal-year">Yıl</div>
+            <div class="modal-meta-value" id="modal-project-year">—</div>
+          </div>
+          <div>
+            <div class="modal-meta-label" id="lbl-modal-cat">Kategori</div>
+            <div class="modal-meta-value" id="modal-project-cat-val">—</div>
+          </div>
+        </div>
+        <p class="modal-description" id="modal-project-desc"></p>
+        <div class="tag-list" id="modal-project-tags"></div>
+        <div class="modal-actions" id="modal-project-links"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Blog Article Reader Modal -->
+  <div class="modal-backdrop" id="post-modal" role="dialog" aria-modal="true" aria-labelledby="modal-post-title">
+    <div class="modal-panel" style="width:min(820px,100%);">
+      <div class="modal-cover">
+        <img id="modal-post-img" src="/assets/project-1.svg" alt="">
+        <button type="button" class="modal-close" id="post-modal-close" aria-label="Kapat">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-content">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:8px;">
+          <span class="eyebrow" id="modal-post-category" style="margin-bottom:0;"></span>
+          <span style="font-size:0.84rem;color:var(--text-muted);" id="modal-post-meta"></span>
+        </div>
+        <h2 id="modal-post-title" style="margin-bottom:18px;font-size:clamp(1.5rem,2.8vw,2.1rem);"></h2>
+        <div class="article-body" id="modal-post-body"></div>
+        <div class="tag-list" id="modal-post-tags" style="margin-top:20px;"></div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" id="copy-post-link-btn">Bağlantıyı Kopyala</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shown automatically when logged into /portal -->
+  <a href="/portal" class="floating-admin-pill" id="floating-admin-pill" hidden>
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M12 20h9"></path>
+      <path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"></path>
+    </svg>
+    <span id="floating-pill-label">Portalda Düzenle</span>
+  </a>
+
+  <script type="module" src="/js/site.js"></script>
+</body>
+</html>

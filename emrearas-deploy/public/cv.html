@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CV / Özgeçmiş — Emre Aras</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #0f172a;
+      --muted: #475569;
+      --line: #e2e8f0;
+      --accent: #4f46e5;
+      --bg: #eef2f6;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+    }
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 24px;
+      background: #0f172a;
+      color: #fff;
+    }
+    .toolbar-actions { display: flex; gap: 8px; align-items: center; }
+    .tb-btn {
+      border: 1px solid rgba(255,255,255,0.22);
+      background: rgba(255,255,255,0.08);
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .tb-btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+    .sheet {
+      width: min(820px, calc(100% - 32px));
+      margin: 28px auto 48px;
+      background: #fff;
+      padding: 48px 52px;
+      border-radius: 12px;
+      box-shadow: 0 18px 50px rgba(15, 23, 42, 0.12);
+    }
+    .cv-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 24px;
+      padding-bottom: 24px;
+      border-bottom: 2px solid var(--accent);
+      margin-bottom: 28px;
+      flex-wrap: wrap;
+    }
+    .cv-name {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 2.1rem;
+      font-weight: 800;
+      margin: 0 0 6px;
+      letter-spacing: -0.025em;
+    }
+    .cv-role {
+      font-size: 1.05rem;
+      color: var(--accent);
+      font-weight: 600;
+      margin: 0;
+    }
+    .cv-contact {
+      text-align: right;
+      font-size: 0.88rem;
+      color: var(--muted);
+      line-height: 1.75;
+    }
+    .cv-grid {
+      display: grid;
+      grid-template-columns: 1.55fr 0.95fr;
+      gap: 32px;
+    }
+    .cv-section { margin-bottom: 24px; }
+    .cv-section h2 {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--accent);
+      margin: 0 0 12px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--line);
+    }
+    .cv-item { margin-bottom: 16px; }
+    .cv-item-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: baseline;
+    }
+    .cv-item strong { font-size: 0.97rem; }
+    .cv-period { font-size: 0.8rem; color: var(--muted); white-space: nowrap; }
+    .cv-sub { font-size: 0.86rem; color: var(--muted); margin: 2px 0 4px; }
+    .cv-desc { font-size: 0.88rem; color: #334155; margin: 0; }
+    .skill-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .skill-tag {
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: #f1f5f9;
+      color: #1e293b;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    @media print {
+      body { background: #fff; }
+      .toolbar { display: none !important; }
+      .sheet {
+        width: 100%;
+        margin: 0;
+        padding: 20px 26px;
+        box-shadow: none;
+        border-radius: 0;
+      }
+    }
+    @media (max-width: 680px) {
+      .sheet { padding: 28px 22px; }
+      .cv-grid { grid-template-columns: 1fr; }
+      .cv-contact { text-align: left; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <a href="/" class="tb-btn">← Siteye Dön</a>
+    <div class="toolbar-actions">
+      <button type="button" class="tb-btn" id="cv-lang-btn">EN</button>
+      <button type="button" class="tb-btn primary" id="cv-print-btn">PDF Olarak İndir / Yazdır</button>
+    </div>
+  </div>
+  <main class="sheet" id="cv-sheet">Yükleniyor…</main>
+  <script type="module" src="/js/cv.js"></script>
+</body>
+</html>

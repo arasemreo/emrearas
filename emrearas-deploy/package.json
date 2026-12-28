@@ -1,0 +1,13 @@
+{
+  "name": "portfoy-portal",
+  "version": "1.0.0",
+  "description": "Portföy & Kişisel Marka Sitesi ve Yönetim Portalı (sıfır bağımlılık Node.js)",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node tests/verify.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
