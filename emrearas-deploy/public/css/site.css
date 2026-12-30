@@ -95,7 +95,7 @@
 
 .brand-name-row {
   font-family: var(--font-display);
-  font-size: 1.02rem;
+  font-size: 1.18rem;
   font-weight: 800;
   letter-spacing: -0.025em;
   color: var(--text);
@@ -103,14 +103,19 @@
   align-items: baseline;
   gap: 1px;
   white-space: nowrap;
+  transition: filter 0.22s ease, transform 0.22s ease;
+}
+
+.brand:hover .brand-name-row {
+  filter: brightness(1.1);
 }
 
 .brand-code-tag {
   font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
-  font-size: 0.9rem;
-  font-weight: 500;
+  font-size: 1.06rem;
+  font-weight: 600;
   color: var(--accent);
-  opacity: 0.85;
+  opacity: 0.9;
   transition: opacity var(--transition), color var(--transition);
 }
 
@@ -2502,10 +2507,10 @@
     height: 38px;
   }
   .brand-name-row {
-    font-size: 0.94rem;
+    font-size: 1.04rem;
   }
   .brand-code-tag {
-    font-size: 0.82rem;
+    font-size: 0.92rem;
   }
   .brand-sub {
     display: none;
@@ -2547,6 +2552,55 @@
   flex-direction: column;
   align-items: center;
   gap: 16px;
+}
+
+.intro-wordmark {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 6vw, 3.4rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 2px;
+  animation: introPop 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.intro-wordmark .brand-code-tag {
+  font-size: 0.88em;
+}
+
+.intro-wordmark .brand-first {
+  color: #f8fafc;
+}
+
+.brand-wordmark-lg {
+  font-family: var(--font-display);
+  font-size: 1.65rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 2px;
+}
+
+.brand-wordmark-lg .brand-code-tag {
+  font-size: 0.9em;
+}
+
+.ast-code-badge {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: rgba(99, 102, 241, 0.18);
+  border: 1px solid rgba(129, 140, 248, 0.35);
+  color: #a5b4fc;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.76rem;
+  font-weight: 700;
+  flex-shrink: 0;
 }
 
 .intro-emblem-ring {

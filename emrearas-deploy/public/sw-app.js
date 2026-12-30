@@ -1,4 +1,4 @@
-const CACHE_NAME = 'emre-portal-app-v2';
+const CACHE_NAME = 'emre-portal-app-v3';
 const SHELL_ASSETS = [
   '/app',
   '/css/tokens.css',

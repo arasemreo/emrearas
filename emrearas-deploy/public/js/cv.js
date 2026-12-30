@@ -89,9 +89,14 @@ function render() {
   document.getElementById('cv-sheet').innerHTML = `
     <header class="cv-header">
       <div class="cv-brand-row">
-        <img src="/assets/logo-ea.png?v=3" alt="EA" class="cv-logo">
         <div>
-          <h1 class="cv-name">${esc(s.ownerName)}</h1>
+          <h1 class="cv-name">${(() => {
+            const fullName = String(s.ownerName || 'Emre Aras').trim();
+            const parts = fullName.split(/\s+/).filter(Boolean);
+            const first = parts[0] || 'Emre';
+            const rest = parts.slice(1).join(' ');
+            return `<span class="cv-code-tag">&lt;</span><span>${esc(first)}</span>${rest ? `<span class="cv-last">${esc(rest)}</span>` : ''}<span class="cv-code-tag">/&gt;</span>`;
+          })()}</h1>
           <p class="cv-role">${esc(role)}</p>
         </div>
       </div>

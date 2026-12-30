@@ -321,10 +321,9 @@ function openEaPdfBrief(settings, currentLang, escapeHtml) {
   <div class="sheet">
     <div class="head">
       <div class="brand">
-        <img src="${escapeHtml(origin)}/assets/logo-ea.png?v=3" alt="EA">
         <div>
-          <h1>${escapeHtml(owner)}</h1>
-          <span>Proje Kapsam &amp; Planlama Özeti</span>
+          <h1 style="display:inline-flex;align-items:baseline;gap:2px;"><span style="font-family:Consolas,monospace;color:#4f46e5;font-size:0.9em;">&lt;</span><span>${escapeHtml(String(owner).split(/\s+/)[0] || owner)}</span>${String(owner).split(/\s+/).length > 1 ? `<span style="margin-left:0.22em;background:linear-gradient(115deg,#6b5344 0%,#4338ca 58%,#0284c7 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">${escapeHtml(String(owner).split(/\s+/).slice(1).join(' '))}</span>` : ''}<span style="font-family:Consolas,monospace;color:#4f46e5;font-size:0.9em;">/&gt;</span></h1>
+          <span style="display:block;">Proje Kapsam &amp; Planlama Özeti</span>
         </div>
       </div>
       <div class="meta">Tarih: ${escapeHtml(dateStr)}<br>${escapeHtml(email)}</div>

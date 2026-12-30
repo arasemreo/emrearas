@@ -357,14 +357,14 @@ function applyPortalTheme() {
     html.style.removeProperty('--accent');
     html.style.removeProperty('--accent-strong');
   }
-  const monoEl = document.getElementById('sidebar-monogram');
-  const mono = String(s.monogram || 'EA').trim().toUpperCase();
-  if (!mono || mono === 'EA') {
-    monoEl.innerHTML = '<img src="/assets/logo-ea.png?v=3" alt="EA" class="brand-logo-img">';
-  } else {
-    monoEl.textContent = mono;
+  const ownerEl = document.getElementById('sidebar-owner');
+  if (ownerEl) {
+    const fullName = String(s.ownerName || 'Emre Aras').trim();
+    const parts = fullName.split(/\s+/).filter(Boolean);
+    const first = parts[0] || 'Emre';
+    const rest = parts.slice(1).join(' ');
+    ownerEl.innerHTML = `<span class="brand-code-tag">&lt;</span><span class="brand-first">${escapeHtml(first)}</span>${rest ? `<span class="brand-last">${escapeHtml(rest)}</span>` : ''}<span class="brand-code-tag">/&gt;</span>`;
   }
-  document.getElementById('sidebar-owner').textContent = s.ownerName || 'Emre Aras';
 }
 
 function updateUnreadBadge() {

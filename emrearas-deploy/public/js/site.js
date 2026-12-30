@@ -332,13 +332,6 @@ function applyThemeAndSeo(settings) {
 }
 
 function renderHeader(settings) {
-  const monoEl = document.getElementById('brand-monogram');
-  const mono = String(settings.monogram || 'EA').trim().toUpperCase();
-  if (!mono || mono === 'EA') {
-    monoEl.innerHTML = '<img src="/assets/logo-ea.png?v=3" alt="EA" class="brand-logo-img">';
-  } else {
-    monoEl.textContent = mono;
-  }
   const brandNameEl = document.getElementById('brand-name');
   if (brandNameEl) {
     const fullName = String(settings.ownerName || 'Emre Aras').trim();
@@ -495,9 +488,17 @@ function buildHeroSection(sec, settings) {
           <div class="studio-term" id="studio-term" hidden></div>
           <div class="studio-footer">
             <div class="studio-identity">
-              <img src="${escapeHtml(avatar === '/assets/avatar-default.svg' ? '/assets/logo-ea.png?v=3' : avatar)}" alt="${escapeHtml(settings.ownerName || 'EA')}" class="studio-avatar">
+              ${avatar !== '/assets/avatar-default.svg'
+                ? `<img src="${escapeHtml(avatar)}" alt="${escapeHtml(settings.ownerName || 'Emre Aras')}" class="studio-avatar">`
+                : ''}
               <div style="min-width:0;">
-                <div class="studio-name">${escapeHtml(settings.ownerName || 'Emre Aras')}</div>
+                <div class="studio-name">${(() => {
+                  const fullName = String(settings.ownerName || 'Emre Aras').trim();
+                  const parts = fullName.split(/\s+/).filter(Boolean);
+                  const first = parts[0] || 'Emre';
+                  const rest = parts.slice(1).join(' ');
+                  return `<span class="brand-code-tag">&lt;</span><span style="color:#f8fafc;">${escapeHtml(first)}</span>${rest ? `<span class="brand-last">${escapeHtml(rest)}</span>` : ''}<span class="brand-code-tag">/&gt;</span>`;
+                })()}</div>
                 <div class="studio-meta">${escapeHtml(settings.contact?.location || pick(settings.role, settings.en?.role))}</div>
               </div>
             </div>
